@@ -1,5 +1,7 @@
 # SSR
 
+How to collect sheets during a server render, hydrate them and allow them under a Content Security Policy.
+
 ## Collecting sheets
 
 Wrap the tree in `<StyleRegistry>` and pass an array. Every sheet used during the render is pushed into it.
@@ -49,6 +51,9 @@ renderToString(() => (
 Styles in the document do not apply inside a shadow root. Pass the shadow root to the registry, and its sheets are inserted there instead of `document.head`.
 
 ```tsx
+import { render } from '@solidjs/web';
+import { StyleRegistry } from 'solid-styled';
+
 const shadow = host.attachShadow({ mode: 'open' });
 
 render(
@@ -69,7 +74,7 @@ render(
 
 A `style-src` directive without `'unsafe-inline'` blocks `<style>` elements that do not carry its nonce. Create a random nonce for each response, send it in the header, and give it to solid-styled.
 
-```
+```http
 Content-Security-Policy: style-src 'self' 'nonce-r4nd0m'
 ```
 

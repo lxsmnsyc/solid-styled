@@ -20,8 +20,8 @@ export default function Tags(): JSX.Element {
     div > :global(span) {
       padding: 0.25rem 0.75rem;
       border-radius: 999px;
-      background: var(--gradient-strong);
-      color: white;
+      background: var(--accent-fill);
+      color: var(--on-accent);
     }
   `;
 

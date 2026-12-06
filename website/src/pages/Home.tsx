@@ -1,226 +1,195 @@
 import type { JSX } from '@solidjs/web';
+import { For } from 'solid-js';
 import { css } from 'solid-styled';
 import content from 'virtual:site-content';
 import Code from '../components/Code';
-import Mark from '../components/Mark';
+import Icon from '../components/Icon';
 import Section from '../components/Section';
 import Boundary from '../demos/Boundary';
 import Forward from '../demos/Forward';
 import Tags from '../demos/Tags';
 import Playground from '../islands/Playground';
-import { INSTALL, REPO_URL, SHEET_COUNT_TOKEN, TAGLINE } from '../site';
+import { INSTALL_COMMANDS, REPO_URL, SHEET_COUNT_TOKEN } from '../site';
 
 function formatKilobytes(bytes: number): string {
   return (bytes / 1024).toFixed(1);
 }
 
+/** Package manager tabs, one command, one copy button. */
+function Install(): JSX.Element {
+  css`
+    .install {
+      display: grid;
+      gap: 4px;
+      width: min(100%, 30rem);
+      padding: 8px;
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--on-ink) 14%, transparent);
+    }
+    .pills {
+      padding: 0;
+      background: none;
+    }
+    .pill {
+      min-height: 32px;
+      color: var(--on-ink-muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .pill:hover {
+      background: none;
+      color: var(--on-ink);
+    }
+    .pill[aria-selected='true'],
+    .pills > :global(.seg-thumb) {
+      background: var(--on-ink);
+      color: var(--ink);
+    }
+    .line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+      padding: 0 4px 0 12px;
+    }
+    code {
+      min-width: 0;
+      padding: 0;
+      overflow-x: auto;
+      background: none;
+      font-size: 13px;
+      white-space: nowrap;
+      scrollbar-width: none;
+    }
+    .copy {
+      position: static;
+      flex: none;
+      background: var(--on-ink);
+      color: var(--ink);
+    }
+    .copy:hover,
+    .copy[data-state='done'] {
+      background: var(--accent-fill);
+      color: var(--on-accent);
+    }
+  `;
+
+  return (
+    <div class="install" data-install>
+      <div class="pills" role="tablist" aria-label="Package manager" data-seg>
+        <For each={INSTALL_COMMANDS}>
+          {(entry, index) => (
+            <button
+              type="button"
+              class="pill"
+              role="tab"
+              aria-selected={index() === 0 ? 'true' : 'false'}
+              tabindex={index() === 0 ? 0 : -1}
+              data-command={entry.command}
+            >
+              {entry.manager}
+            </button>
+          )}
+        </For>
+      </div>
+      <div class="line">
+        <code data-install-line>{INSTALL_COMMANDS[0].command}</code>
+        <button
+          type="button"
+          class="code-copy copy"
+          aria-label="Copy install command"
+          title="Copy install command"
+          data-copy-text={INSTALL_COMMANDS[0].command}
+          hidden
+        >
+          <span class="swap">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" data-off>
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+            </svg>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" data-on>
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" data-fail>
+              <circle cx="12" cy="12" r="10" />
+              <path d="m15 9-6 6" />
+              <path d="m9 9 6 6" />
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Hero(): JSX.Element {
   css`
     .hero {
-      position: relative;
       display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-      gap: 2rem;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
       align-items: center;
-      max-width: var(--page);
-      min-height: min(52rem, calc(100svh - 4rem));
-      margin: 0 auto;
-      padding: clamp(3rem, 8vw, 6rem) var(--gutter) clamp(3rem, 6vw, 5rem);
+      gap: 48px;
+      padding: 56px 48px;
+      border-radius: var(--radius-lg);
+      background: var(--ink);
+      color: var(--on-ink);
+    }
+    .hero :focus-visible {
+      outline-color: var(--on-ink);
     }
     .copy {
-      position: relative;
-      z-index: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
+      min-width: 0;
+      justify-items: start;
     }
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.625rem;
-      margin: 0 0 1.75rem;
-      padding: 0.375rem 0.875rem 0.375rem 0.375rem;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: var(--surface);
-      color: var(--text-2);
-      font: 500 0.75rem/1 var(--font-mono);
-    }
-    .eyebrow b {
-      padding: 0.3125rem 0.5rem;
-      border-radius: 999px;
-      background: var(--gradient-strong);
-      color: var(--on-gradient);
-      font-weight: 700;
+    .chip {
+      background: color-mix(in srgb, var(--on-ink) 14%, transparent);
+      color: var(--on-ink);
     }
     h1 {
       margin: 0;
-      font-size: clamp(2.75rem, 9.6vw, 7.75rem);
-      font-weight: 800;
+      font-size: clamp(3.25rem, 7.4vw, 7rem);
       line-height: 0.92;
-      letter-spacing: -0.065em;
+      letter-spacing: -0.05em;
     }
-    h1 span {
-      background: var(--gradient-text);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
+    em {
+      display: inline-block;
+      margin-top: 0.08em;
+      padding: 0 0.18em 0.06em;
+      border-radius: 0.24em;
+      background: var(--accent-fill);
+      color: var(--on-accent);
+      font-style: normal;
     }
     .tagline {
-      max-width: 26ch;
-      margin: 1.5rem 0 2.5rem;
-      color: var(--text-2);
-      font-size: clamp(1.25rem, 2.3vw, 1.75rem);
-      line-height: 1.3;
-      letter-spacing: -0.015em;
-    }
-    .install {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      max-width: 100%;
-      height: 3.25rem;
-      padding: 0 4.5rem 0 1.25rem;
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius-sm);
-      background: var(--code-bg);
-      font: 500 0.9375rem/1 var(--font-mono);
-    }
-    .install code::before {
-      content: '$ ';
-      color: var(--text-3);
-    }
-    .install button {
-      position: absolute;
-      top: 50%;
-      right: 0.5rem;
-      translate: 0 -50%;
-      height: 2.25rem;
-      padding: 0 0.75rem;
-      border: 1px solid var(--line);
-      border-radius: 7px;
-      background: var(--surface);
-      color: var(--text-2);
-      font: 500 0.75rem/1 var(--font-mono);
-      cursor: pointer;
-    }
-    .install button:hover {
-      color: var(--text);
-      border-color: var(--line-strong);
+      max-width: 34rem;
+      margin: 0;
+      color: var(--on-ink-muted);
+      font-size: 20px;
+      line-height: 1.45;
     }
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-top: 1.25rem;
-    }
-    .actions a {
-      display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      height: 3.25rem;
-      padding: 0 1.5rem;
-      border-radius: var(--radius-sm);
-      font: 600 0.9375rem/1 var(--font-mono);
-      text-decoration: none;
-      transition:
-        transform 0.3s var(--ease),
-        box-shadow 0.3s var(--ease);
+      gap: 12px;
     }
-    .primary {
-      background: var(--gradient-strong);
-      color: var(--on-gradient);
-      box-shadow: 0 10px 30px -12px rgb(178 75 196 / 0.7);
+    .actions .button[data-variant='quiet']:hover {
+      background: color-mix(in srgb, var(--on-ink) 14%, transparent);
     }
-    .primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 16px 36px -12px rgb(178 75 196 / 0.85);
-    }
-    .secondary {
-      border: 1px solid var(--line-strong);
-      color: var(--text);
-    }
-    .secondary:hover {
-      background: var(--surface-2);
-    }
-    .art {
-      --px: 0;
-      --py: 0;
-      position: relative;
-      aspect-ratio: 1;
-      width: 100%;
-      max-width: 34rem;
-      justify-self: end;
-    }
-    .art::before {
-      content: '';
-      position: absolute;
-      inset: 4%;
-      border-radius: 50%;
-      background: radial-gradient(circle, var(--glow), transparent 68%);
-      filter: blur(24px);
-    }
-    .mark {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: visible;
-    }
-    .mark :global(.ribbon) {
-      animation: enter 1.1s var(--ease) both;
-    }
-    .mark :global(.ribbon-top) {
-      --from: -14% -10%;
-    }
-    .mark :global(.ribbon-spine) {
-      --from: 0 6%;
-      animation-delay: 0.12s;
-    }
-    .mark :global(.ribbon-bottom) {
-      --from: 14% 10%;
-      animation-delay: 0.24s;
-    }
-    @keyframes enter {
-      from {
-        opacity: 0;
-        translate: var(--from);
-      }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .mark :global(.ribbon) > :global(polygon) {
-        transition: transform 0.6s var(--ease);
-      }
-      .mark :global(.ribbon-top) > :global(polygon) {
-        transform: translate(calc(var(--px) * -5px), calc(var(--py) * -4px));
-      }
-      .mark :global(.ribbon-spine) > :global(polygon) {
-        transform: translate(calc(var(--px) * 3px), calc(var(--py) * 3px));
-      }
-      .mark :global(.ribbon-bottom) > :global(polygon) {
-        transform: translate(calc(var(--px) * 7px), calc(var(--py) * 5px));
-      }
-      @supports (animation-timeline: scroll()) {
-        .art {
-          animation: drift linear both;
-          animation-timeline: scroll(root);
-          animation-range: 0 100vh;
-        }
-      }
-    }
-    @keyframes drift {
-      to {
-        rotate: -6deg;
-        scale: 0.92;
-        opacity: 0.55;
-      }
-    }
-    @media (max-width: 52rem) {
+    @media (max-width: 70rem) {
       .hero {
         grid-template-columns: minmax(0, 1fr);
-        min-height: 0;
-        padding-top: 2.5rem;
+        gap: 32px;
+        padding: 40px 28px;
       }
-      .art {
-        grid-row: 1;
-        justify-self: start;
-        width: min(46vw, 12rem);
+    }
+    @media (max-width: 48rem) {
+      .hero {
+        padding: 32px 20px;
       }
     }
   `;
@@ -228,31 +197,30 @@ function Hero(): JSX.Element {
   return (
     <section class="hero" aria-labelledby="hero-title">
       <div class="copy">
-        <p class="eyebrow">
-          <b>v{content.stats.version}</b>
-          for Solid 2.0
-        </p>
+        <span class="chip">
+          For Solid 2 · {formatKilobytes(content.stats.runtimeGzip)} kB runtime
+        </span>
         <h1 id="hero-title">
-          solid-<span>styled</span>
+          Plain CSS, <em>scoped</em> and reactive
         </h1>
-        <p class="tagline">{TAGLINE}</p>
-        <div class="install">
-          <code>{INSTALL}</code>
-          <button type="button" data-copy-text={INSTALL} hidden>
-            Copy
-          </button>
-        </div>
+        <p class="tagline">
+          Write CSS inside your Solid component. The compiler scopes it, and your signals become CSS
+          variables.
+        </p>
         <div class="actions">
-          <a class="primary" href="/docs/">
-            Read the docs
+          <a class="button" data-variant="primary" href="/docs/">
+            Get started
+            <Icon name="arrow-right" class="icon-arrow" />
           </a>
-          <a class="secondary" href={REPO_URL}>
+          <a class="button" data-variant="quiet" href={REPO_URL}>
+            <Icon name="github" />
             GitHub
           </a>
         </div>
+        <Install />
       </div>
-      <div class="art" data-hero-art>
-        <Mark id="hero-mark" class="mark" use:solid-styled />
+      <div data-island="playground">
+        <Playground />
       </div>
     </section>
   );
@@ -263,54 +231,39 @@ function Compiled(): JSX.Element {
   const sameSheet = cssSample.sheet === styleJsx.sheet;
 
   css`
-    .tabs {
-      display: flex;
-      gap: 0.25rem;
-      width: fit-content;
-      margin-bottom: 1rem;
-      padding: 0.25rem;
-      border: 1px solid var(--line);
-      border-radius: 999px;
+    .tile {
+      display: grid;
+      gap: 16px;
+      padding: var(--pad);
+      border-radius: var(--radius-lg);
+      background: var(--bg-elevated);
+    }
+    .pills {
       background: var(--surface);
     }
-    [role='tab'] {
-      height: 2.25rem;
-      padding: 0 1rem;
-      border: 0;
-      border-radius: 999px;
-      background: none;
-      color: var(--text-2);
-      font: 500 0.8125rem/1 var(--font-mono);
-      cursor: pointer;
-    }
-    [role='tab'][aria-selected='true'] {
-      background: var(--surface-2);
-      color: var(--text);
-      box-shadow: inset 0 0 0 1px var(--line-strong);
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 13px;
     }
     .pair {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 1rem;
+      gap: var(--gap);
     }
     .sheet {
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
-      gap: 1rem;
+      gap: 16px;
       align-items: center;
-      margin-top: 1rem;
-      padding: 0.25rem 0.25rem 0.25rem 1.25rem;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
-      background: var(--surface);
+      padding-left: 20px;
+      border-radius: var(--radius-md);
+      background: var(--accent-tint);
     }
     .sheet p {
       margin: 0;
-      color: var(--text-3);
-      font: 500 0.75rem/1.4 var(--font-mono);
+      font: 600 14px/1.4 var(--font-sans);
     }
     .sheet :global(pre) {
-      border-radius: 7px;
       white-space: pre-wrap;
       word-break: break-all;
     }
@@ -320,19 +273,20 @@ function Compiled(): JSX.Element {
         grid-template-columns: minmax(0, 1fr);
       }
       .sheet {
-        padding: 1rem 0.25rem 0.25rem;
+        padding: 16px 0 0;
       }
       .sheet p {
-        padding-left: 1rem;
+        padding-left: 24px;
       }
     }
   `;
 
   return (
-    <div data-tabs>
-      <div class="tabs" role="tablist" aria-label="Source syntax">
+    <div class="tile" data-tabs>
+      <div class="pills" role="tablist" aria-label="Source syntax" data-seg>
         <button
           type="button"
+          class="pill"
           role="tab"
           id="tab-css"
           aria-controls="panel-css"
@@ -342,6 +296,7 @@ function Compiled(): JSX.Element {
         </button>
         <button
           type="button"
+          class="pill"
           role="tab"
           id="tab-jsx"
           aria-controls="panel-jsx"
@@ -367,47 +322,21 @@ function Compiled(): JSX.Element {
   );
 }
 
-function Live(): JSX.Element {
+function Reactive(): JSX.Element {
   const { ribbons } = content.samples;
 
   css`
-    details {
-      margin-top: 1.5rem;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
-      background: var(--surface);
-    }
-    summary {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      padding: 1rem 1.25rem;
-      font: 500 0.875rem/1.2 var(--font-mono);
-      cursor: pointer;
-      list-style: none;
-    }
-    summary::-webkit-details-marker {
-      display: none;
-    }
-    summary::before {
-      content: '+';
-      display: grid;
-      place-items: center;
-      width: 1.5rem;
-      height: 1.5rem;
-      border-radius: 6px;
-      background: var(--surface-2);
-      color: var(--accent);
-      font-weight: 700;
-    }
-    details[open] summary::before {
-      content: '−';
-    }
     .pair {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 1rem;
-      padding: 0 1rem 1rem;
+      gap: var(--gap);
+      padding: 8px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-elevated);
+    }
+    .pair :global([data-code]) {
+      max-height: 34rem;
+      overflow: auto;
     }
     @media (max-width: 60rem) {
       .pair {
@@ -417,18 +346,10 @@ function Live(): JSX.Element {
   `;
 
   return (
-    <>
-      <div data-island="playground">
-        <Playground />
-      </div>
-      <details>
-        <summary>Ribbons.tsx before and after the compiler</summary>
-        <div class="pair">
-          <Code label="src/islands/Ribbons.tsx" html={ribbons.source} />
-          <Code label="solid-styled/compiler" html={ribbons.output} />
-        </div>
-      </details>
-    </>
+    <div class="pair">
+      <Code label="src/islands/Ribbons.tsx" html={ribbons.source} />
+      <Code label="solid-styled/compiler" html={ribbons.output} />
+    </div>
   );
 }
 
@@ -437,74 +358,82 @@ function Scoping(): JSX.Element {
     .grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
+      gap: var(--gap);
     }
     article {
       display: flex;
       flex-direction: column;
+      gap: 16px;
       min-width: 0;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--surface);
-      overflow: hidden;
+      padding: 8px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-elevated);
     }
     .text {
-      padding: 1.5rem 1.5rem 1.25rem;
+      padding: 20px 20px 0;
     }
     h3 {
-      margin: 0 0 0.5rem;
-      font-size: 1.125rem;
+      margin: 0 0 6px;
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+    h3 code {
+      padding: 0;
+      background: none;
+      font-size: 0.7em;
     }
     p {
       margin: 0;
-      color: var(--text-2);
-      font-size: 0.9375rem;
+      color: var(--muted);
     }
     .stage {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.75rem 1.5rem;
+      gap: 12px 24px;
       min-height: 7rem;
-      margin: 0 1.5rem 1.25rem;
-      padding: 1.25rem 1.5rem;
-      border: 1px dashed var(--line-strong);
-      border-radius: var(--radius-sm);
-      font: 500 0.875rem/1.4 var(--font-mono);
+      margin: 0 12px;
+      padding: 20px 24px;
+      border-radius: var(--radius-md);
+      box-shadow: inset 0 0 0 2px var(--surface-strong);
+      font: 400 13px/1.4 var(--font-mono);
     }
     .stage :global(p) {
       margin: 0;
+      color: var(--text);
     }
     .code {
+      position: relative;
       margin-top: auto;
-      border-top: 1px solid var(--line);
+      overflow: hidden;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+    .code :global(pre) {
       max-height: 22rem;
       overflow: auto;
+      padding-right: 52px;
     }
-    .global {
-      justify-content: space-between;
+    .number {
+      font: 800 clamp(2.5rem, 5vw, 4rem)/1 var(--font-sans);
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+    }
+    .unit {
+      color: var(--muted);
+      font-size: 14px;
     }
     .global .stage {
       flex-direction: column;
       align-items: flex-start;
       justify-content: center;
-      gap: 0.25rem;
-      border-style: solid;
-      background: var(--code-bg);
-    }
-    .number {
-      font: 800 clamp(2.5rem, 6vw, 4rem)/1 var(--font-mono);
-      letter-spacing: -0.06em;
-      background: var(--gradient-text);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    .unit {
-      color: var(--text-3);
-    }
-    .text a {
-      color: var(--accent);
+      gap: 4px;
+      margin-top: auto;
+      margin-bottom: 12px;
+      box-shadow: none;
+      background: var(--accent-tint);
     }
     @media (max-width: 52rem) {
       .grid {
@@ -518,29 +447,24 @@ function Scoping(): JSX.Element {
       <article>
         <div class="text">
           <h3>Scoped by default</h3>
-          <p>
-            Elements the component writes, children included, carry its scope. Elements another
-            component renders do not.
-          </p>
+          <p>Children you pass carry the scope. Components you render do not.</p>
         </div>
         <div class="stage">
           <Boundary />
         </div>
-        <div class="code" innerHTML={content.sources['Boundary.tsx']} />
+        <div class="code" data-code innerHTML={content.sources['Boundary.tsx']} />
       </article>
       <article>
         <div class="text">
           <h3>
             <code>:global(…)</code>
           </h3>
-          <p>
-            Opts one selector out of scoping, here to reach spans rendered by a child component.
-          </p>
+          <p>Opts one selector out, here to reach a child's spans.</p>
         </div>
         <div class="stage">
           <Tags />
         </div>
-        <div class="code" innerHTML={content.sources['Tags.tsx']} />
+        <div class="code" data-code innerHTML={content.sources['Tags.tsx']} />
       </article>
       <article>
         <div class="text">
@@ -548,14 +472,13 @@ function Scoping(): JSX.Element {
             <code>use:solid-styled</code>
           </h3>
           <p>
-            Forwards the scope to a component, such as <code>Dynamic</code>, that spreads its props
-            on an element.
+            Forwards the scope to a component that spreads props, such as <code>dynamic</code>.
           </p>
         </div>
         <div class="stage">
           <Forward />
         </div>
-        <div class="code" innerHTML={content.sources['Forward.tsx']} />
+        <div class="code" data-code innerHTML={content.sources['Forward.tsx']} />
       </article>
       <article class="global">
         <div class="text">
@@ -563,10 +486,9 @@ function Scoping(): JSX.Element {
             <code>@global</code>
           </h3>
           <p>
-            Hoists a block out of scoping. This site's fonts, tokens and base styles are one{' '}
-            <code>@global</code> block in{' '}
+            This site's fonts, tokens and base styles are one{' '}
             <a href={`${REPO_URL}/blob/main/website/src/components/GlobalStyles.tsx`}>
-              GlobalStyles.tsx
+              <code>@global</code> block
             </a>
             .
           </p>
@@ -586,49 +508,50 @@ function Platform(): JSX.Element {
       display: grid;
       grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
       grid-template-rows: auto auto;
-      gap: 1rem;
+      gap: var(--gap);
     }
     article {
       display: flex;
       flex-direction: column;
-      gap: 1.25rem;
+      gap: 16px;
       min-width: 0;
-      padding: 1.5rem;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--surface);
+      padding: var(--pad);
+      border-radius: var(--radius-lg);
+      background: var(--bg-elevated);
     }
     .ssr {
       grid-row: span 2;
     }
     h3 {
       margin: 0;
-      font-size: 1.125rem;
+      font-size: 26px;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
     }
     p {
       margin: 0;
-      color: var(--text-2);
-      font-size: 0.9375rem;
-    }
-    p code {
-      font-size: 0.875em;
-      color: var(--text);
+      color: var(--muted);
     }
     .number {
       display: flex;
       align-items: baseline;
-      gap: 0.5rem;
-      font: 800 clamp(3rem, 7vw, 4.75rem)/1 var(--font-mono);
-      letter-spacing: -0.06em;
+      gap: 8px;
+      font: 800 clamp(2.5rem, 5vw, 4rem)/1 var(--font-sans);
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
     }
     .number small {
-      color: var(--text-3);
-      font-size: 1rem;
-      font-weight: 500;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 400;
       letter-spacing: 0;
     }
-    .count {
-      color: var(--accent);
+    strong {
+      padding: 0 6px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-fill);
+      color: var(--on-accent);
     }
     @media (max-width: 52rem) {
       .grid {
@@ -645,10 +568,9 @@ function Platform(): JSX.Element {
       <article class="ssr">
         <h3>Server rendered, no flash</h3>
         <p>
-          <code>StyleRegistry</code> collects every sheet used during a render. This page was
-          prerendered that way and carries <strong class="count">{SHEET_COUNT_TOKEN}</strong> sheets
-          in its <code>&lt;head&gt;</code>. On the client, sheets already there are matched by their{' '}
-          <code>s:id</code> and not inserted again.
+          This page was prerendered with <code>StyleRegistry</code> and carries{' '}
+          <strong>{SHEET_COUNT_TOKEN}</strong> sheets in its <code>&lt;head&gt;</code>. The client
+          reuses them.
         </p>
         <Code label="docs/ssr.md" html={content.snippets.ssr} />
       </article>
@@ -658,15 +580,12 @@ function Platform(): JSX.Element {
           {formatKilobytes(content.stats.runtimeGzip)}
           <small>kB gzipped</small>
         </div>
-        <p>
-          The whole runtime: insert a sheet once, count references, remove it with the last user.
-          Everything else happens at build time.
-        </p>
+        <p>Insert a sheet once, count users, remove it with the last one.</p>
       </article>
       <article>
         <h3>Any bundler</h3>
         <p>
-          <code>unplugin-solid-styled</code> runs ahead of the Solid JSX transform.
+          <code>unplugin-solid-styled</code> runs before the Solid JSX transform.
         </p>
         <Code html={content.snippets.bundlers} />
       </article>
@@ -674,51 +593,152 @@ function Platform(): JSX.Element {
   );
 }
 
-export default function Home(): JSX.Element {
+interface Row {
+  label: string;
+  values: [string, string, string];
+}
+
+// Each cell is a fact a reader can check in the other project's docs.
+const COMPARISON: Row[] = [
+  {
+    label: 'CSS lives in the component file',
+    values: ['Yes', 'No, a separate file', 'Yes'],
+  },
+  {
+    label: 'Selectors are plain CSS',
+    values: ['Yes', 'Yes', 'Yes, inside a generated class'],
+  },
+  {
+    label: 'A changed value updates',
+    values: ['One CSS variable', 'Your own inline style', 'A new generated class'],
+  },
+  {
+    label: 'CSS is built',
+    values: ['At compile time', 'At compile time', 'At runtime'],
+  },
+];
+
+function Comparison(): JSX.Element {
   css`
-    .next {
-      max-width: var(--page);
-      margin: 0 auto;
-      padding: clamp(4rem, 10vw, 8rem) var(--gutter) 0;
+    .tile {
+      padding: var(--pad);
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+      background: var(--bg-elevated);
     }
-    .next a {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      gap: 1rem;
-      align-items: center;
-      padding: clamp(1.75rem, 5vw, 3rem);
-      border-radius: var(--radius);
-      background: var(--gradient-strong);
-      color: var(--on-gradient);
-      text-decoration: none;
-      transition: transform 0.4s var(--ease);
+    table {
+      width: 100%;
+      min-width: 40rem;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 15px;
     }
-    .next a:hover {
-      transform: translateY(-3px);
+    th,
+    td {
+      padding: 12px 16px;
+      text-align: start;
+      vertical-align: top;
     }
-    .next span {
-      font: 800 clamp(1.5rem, 4vw, 2.75rem)/1.05 var(--font-mono);
-      letter-spacing: -0.045em;
+    thead th {
+      color: var(--muted);
+      font-weight: 500;
     }
-    .next small {
-      display: block;
-      margin-bottom: 0.5rem;
-      font: 500 0.875rem/1.2 var(--font-mono);
-      letter-spacing: 0;
-      opacity: 0.85;
+    thead th:nth-child(2) {
+      color: var(--text);
+      font-weight: 700;
     }
-    svg {
-      width: clamp(2rem, 5vw, 3.5rem);
-      height: auto;
-      transition: transform 0.4s var(--ease);
+    tbody th {
+      font-weight: 600;
     }
-    .next a:hover svg {
-      transform: translateX(6px);
+    tbody tr:nth-child(odd) > * {
+      background: var(--surface);
+    }
+    tbody tr:nth-child(odd) > :first-child {
+      border-radius: 10px 0 0 10px;
+    }
+    tbody tr:nth-child(odd) > :last-child {
+      border-radius: 0 10px 10px 0;
+    }
+    td:nth-child(2) {
+      color: var(--accent-strong);
+      font-weight: 700;
     }
   `;
 
   return (
-    <>
+    <div class="tile">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">
+              <span class="visually-hidden">Feature</span>
+            </th>
+            <th scope="col">solid-styled</th>
+            <th scope="col">CSS Modules</th>
+            <th scope="col">solid-styled-components</th>
+          </tr>
+        </thead>
+        <tbody>
+          <For each={COMPARISON}>
+            {(row) => (
+              <tr>
+                <th scope="row">{row.label}</th>
+                <For each={row.values}>{(value) => <td>{value}</td>}</For>
+              </tr>
+            )}
+          </For>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export default function Home(): JSX.Element {
+  css`
+    .page {
+      display: grid;
+      gap: var(--gap);
+      max-width: var(--page-width);
+      margin: 0 auto;
+      padding: 8px 20px 24px;
+    }
+    .next {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 24px;
+      margin-top: 48px;
+      padding: 48px;
+      border-radius: var(--radius-lg);
+      background: var(--ink);
+      color: var(--on-ink);
+    }
+    .next :focus-visible {
+      outline-color: var(--on-ink);
+    }
+    h2 {
+      margin: 0;
+      font-size: clamp(2rem, 3.8vw, 3.25rem);
+      line-height: 1;
+      letter-spacing: -0.035em;
+    }
+    .next p {
+      margin: 8px 0 0;
+      color: var(--on-ink-muted);
+    }
+    @media (max-width: 48rem) {
+      .page {
+        padding: 8px 12px 24px;
+      }
+      .next {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 32px 20px;
+      }
+    }
+  `;
+
+  return (
+    <div class="page">
       <Hero />
       <Section
         id="compile"
@@ -726,9 +746,8 @@ export default function Home(): JSX.Element {
         title="Write CSS. Ship scoped CSS."
         lead={
           <>
-            Each template compiles to a static sheet scoped to its component, and each{' '}
-            <code>${'{…}'}</code> becomes a CSS variable. The output below came from{' '}
-            <code>solid-styled/compiler</code> when this page was built.
+            Each template becomes a static sheet, and each <code>${'{…}'}</code> a CSS variable.
+            Built by the compiler with this page.
           </>
         }
       >
@@ -738,26 +757,15 @@ export default function Home(): JSX.Element {
         id="reactive"
         index="02"
         title="Values change. The sheet stays."
-        lead={
-          <>
-            Interpolated values are written to the component's own elements as custom properties.
-            Move a slider: the <code>style</code> attribute updates, the sheet in{' '}
-            <code>&lt;head&gt;</code> is never rewritten.
-          </>
-        }
+        lead={<>The S above is this component. Five values, one sheet, zero rewrites.</>}
       >
-        <Live />
+        <Reactive />
       </Section>
       <Section
         id="scoping"
         index="03"
         title="Styles stay where you wrote them."
-        lead={
-          <>
-            Each element a component writes gets its scope attribute, and every selector in its
-            sheet requires it. These demos are live solid-styled components.
-          </>
-        }
+        lead={<>Every selector requires the component's scope attribute. These demos are live.</>}
       >
         <Scoping />
       </Section>
@@ -765,32 +773,28 @@ export default function Home(): JSX.Element {
         id="platform"
         index="04"
         title="Compiled ahead. Rendered on the server."
-        lead={
-          <>
-            The compiler parses with oxc and lowers and minifies with LightningCSS. What reaches the
-            browser is a string and a few function calls.
-          </>
-        }
+        lead={<>oxc parses, LightningCSS lowers and minifies. The browser gets a string.</>}
       >
         <Platform />
       </Section>
+      <Section
+        id="compare"
+        index="05"
+        title="How it compares"
+        lead={<>Against the two common ways to style a Solid app.</>}
+      >
+        <Comparison />
+      </Section>
       <div class="next">
-        <a href="/docs/">
-          <span>
-            <small>Next</small>
-            Set up solid-styled
-          </span>
-          <svg
-            viewBox="0 0 48 24"
-            aria-hidden="true"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.5"
-          >
-            <path d="M0 12h44M34 2l10 10-10 10" />
-          </svg>
+        <div>
+          <h2>Style your first component</h2>
+          <p>Two packages, one plugin line.</p>
+        </div>
+        <a class="button" data-variant="primary" href="/docs/getting-started/">
+          Get started
+          <Icon name="arrow-right" class="icon-arrow" />
         </a>
       </div>
-    </>
+    </div>
   );
 }

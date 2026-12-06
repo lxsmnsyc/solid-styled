@@ -4,7 +4,7 @@ This page lists every breaking change from 0.12.x to 1.0. Work through it top to
 
 ## Requirements
 
-- [ ] **Solid 2.0.** The peer range is now `solid-js@^2.0.0-rc.5` and `@solidjs/web@^2.0.0-rc.5`. Upgrade Solid first, then install `solid-styled@next` and `unplugin-solid-styled@next`.
+- [ ] **Solid 2.0.** The peer range is now `solid-js@^2.0.0` and `@solidjs/web@^2.0.0`. Upgrade Solid first, then install the latest `solid-styled` and `unplugin-solid-styled`.
 - [ ] **Node.** Both packages now require Node `^20.19.0 || >=22.12.0`, the range `oxc-parser` and `unplugin` need. Upgrade Node if you are on an older release.
 - [ ] **Vite 8.** `unplugin-solid-styled` now requires `vite@>=8` when you use Vite. Upgrade Vite.
 - [ ] **ESM only.** Both packages ship ES modules only. The CommonJS builds and the `development` export condition are gone. Node `^20.19.0 || >=22.12.0` can `require()` them, so most setups need no change. In a CommonJS config, the plugin is on `default`: `require('unplugin-solid-styled').default.vite()`.

@@ -1,154 +1,256 @@
 import type { JSX } from '@solidjs/web';
 import { css } from 'solid-styled';
+import content from 'virtual:site-content';
 import { REPO_URL } from '../site';
+import Icon from './Icon';
 import Mark from './Mark';
 
 interface HeaderProps {
   path: string;
 }
 
+/**
+ * The Banig SiteHeader: wordmark with the version chip, the search trigger,
+ * then one pill group
+ * with the links, GitHub and the theme switch. Below 48rem the text links
+ * hide and a menu button opens the drawer.
+ */
 export default function Header(props: HeaderProps): JSX.Element {
   css`
     header {
       position: sticky;
       top: 0;
-      z-index: 50;
-      background: color-mix(in srgb, var(--bg) 78%, transparent);
-      backdrop-filter: saturate(1.4) blur(14px);
-      -webkit-backdrop-filter: saturate(1.4) blur(14px);
-      border-bottom: 1px solid var(--line);
+      z-index: var(--z-header);
+      height: var(--header-height);
+      background: var(--bg);
     }
-    .bar {
+    .inner {
       display: flex;
       align-items: center;
-      gap: 1.5rem;
-      max-width: var(--page);
-      height: 4rem;
+      gap: 16px;
+      height: 100%;
+      max-width: var(--page-width);
       margin: 0 auto;
-      padding: 0 var(--gutter);
+      padding: 0 20px;
     }
-    .home {
-      display: flex;
-      align-items: center;
-      gap: 0.625rem;
-      margin-right: auto;
-      font: 700 1rem/1 var(--font-mono);
-      letter-spacing: -0.03em;
-      text-decoration: none;
-    }
-    .mark {
-      width: 1.625rem;
-      height: 1.625rem;
-      transition: transform 0.5s var(--ease);
-    }
-    .home:hover .mark {
-      transform: rotate(-8deg) scale(1.06);
-    }
-    nav {
-      display: flex;
-      align-items: center;
-      gap: 0.25rem;
-    }
-    nav a,
-    button {
+    .wordmark {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      height: 2.25rem;
-      padding: 0 0.75rem;
-      border: 0;
-      border-radius: 999px;
-      background: none;
-      color: var(--text-2);
-      font: 500 0.875rem/1 var(--font-mono);
+      gap: 8px;
+      color: var(--text);
+      font: 800 26px/1 var(--font-sans);
+      letter-spacing: -0.04em;
       text-decoration: none;
+      white-space: nowrap;
+    }
+    .mark {
+      width: 28px;
+      height: 28px;
+    }
+    .version {
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      background: var(--surface-strong);
+      color: var(--muted);
+      font: 400 12px/1.4 var(--font-mono);
+      letter-spacing: 0;
+    }
+    .slot {
+      display: flex;
+      flex: 1;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+    .search {
+      display: flex;
+      flex: 0 1 272px;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      height: var(--control-height);
+      margin-inline-end: var(--gap);
+      padding: 0 10px 0 16px;
+      border: 0;
+      border-radius: var(--radius-full);
+      background: var(--bg-elevated);
+      color: var(--muted);
+      font: inherit;
       cursor: pointer;
       transition:
-        color 0.2s,
-        background-color 0.2s;
+        background-color var(--duration-fast),
+        transform var(--duration-fast) var(--ease);
     }
-    nav a:hover,
-    button:hover {
-      color: var(--text);
-      background: var(--surface-2);
+    .search:hover {
+      background: var(--surface-strong);
     }
-    nav a[aria-current] {
-      color: var(--text);
+    .search:active {
+      transform: scale(0.97);
     }
-    button {
-      width: 2.25rem;
+    .search > span {
+      flex: 1;
+      text-align: left;
+    }
+    .icon-pill {
+      width: 36px;
       padding: 0;
-      justify-content: center;
     }
-    svg.icon {
-      width: 1.125rem;
-      height: 1.125rem;
-    }
-    .sun {
+    .menu {
       display: none;
+      place-items: center;
+      width: var(--icon-button);
+      height: var(--icon-button);
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      transition:
+        background-color var(--duration-fast),
+        transform var(--duration-fast) var(--ease);
     }
-    :global([data-theme='light']) .sun {
-      display: block;
+    .menu:hover {
+      background: var(--surface-strong);
     }
-    :global([data-theme='light']) .moon {
-      display: none;
+    .menu:active {
+      transform: scale(0.9);
     }
-    @media (prefers-color-scheme: light) {
-      :global(:root:not([data-theme='dark'])) .sun {
-        display: block;
+    /* The switch shows the theme it switches to: a moon in light mode, a
+       sun in dark mode. */
+    .theme {
+      display: grid;
+    }
+    .theme :global(.icon) {
+      grid-area: 1 / 1;
+      transition:
+        opacity var(--duration-fast) var(--ease-out),
+        transform var(--duration-fast) var(--ease);
+    }
+    .theme :global(.icon-sun) {
+      opacity: 0;
+      transform: scale(0.6) rotate(-45deg);
+    }
+    :global(:root[data-theme='dark']) .theme :global(.icon-sun) {
+      opacity: 1;
+      transform: none;
+    }
+    :global(:root[data-theme='dark']) .theme :global(.icon-moon) {
+      opacity: 0;
+      transform: scale(0.6) rotate(45deg);
+    }
+    @media (prefers-color-scheme: dark) {
+      :global(:root:not([data-theme='light'])) .theme :global(.icon-sun) {
+        opacity: 1;
+        transform: none;
       }
-      :global(:root:not([data-theme='dark'])) .moon {
+      :global(:root:not([data-theme='light'])) .theme :global(.icon-moon) {
+        opacity: 0;
+        transform: scale(0.6) rotate(45deg);
+      }
+    }
+    @media (pointer: coarse) {
+      .icon-pill {
+        width: 44px;
+      }
+      .menu {
+        width: 44px;
+        height: 44px;
+      }
+    }
+    @media (max-width: 48rem) {
+      .inner {
+        gap: 8px;
+        padding: 0 12px;
+      }
+      .menu {
+        display: inline-grid;
+      }
+      .pill:not(.icon-pill),
+      .version,
+      .search > span,
+      .search > .kbd {
         display: none;
       }
+      .slot {
+        flex: 1 0 auto;
+      }
+      .search {
+        flex: none;
+        justify-content: center;
+        width: var(--control-height);
+        margin-inline-end: 4px;
+        padding: 0;
+      }
     }
-    @media (max-width: 30rem) {
-      .github-label {
-        display: none;
+    @media (max-width: 26rem) {
+      .inner {
+        gap: 4px;
+      }
+      .wordmark {
+        gap: 6px;
+        font-size: 20px;
+      }
+      .mark {
+        width: 22px;
+        height: 22px;
       }
     }
   `;
 
   return (
     <header>
-      <div class="bar">
-        <a class="home" href="/" aria-label="solid-styled home">
+      <div class="inner">
+        <button
+          type="button"
+          class="menu"
+          data-drawer-open
+          aria-label="Open navigation"
+          title="Open navigation"
+          aria-controls="drawer"
+          aria-expanded="false"
+        >
+          <Icon name="menu" />
+        </button>
+        <a class="wordmark" href="/">
           <Mark id="header-mark" class="mark" use:solid-styled />
-          <span>solid-styled</span>
+          solid-styled
+          <span class="version">v{content.stats.version}</span>
         </a>
-        <nav aria-label="Main">
-          <a href="/docs/" aria-current={props.path.startsWith('/docs') ? 'page' : undefined}>
+        <div class="slot">
+          <button
+            type="button"
+            class="search"
+            aria-label="Search docs"
+            title="Search docs"
+            aria-keyshortcuts="Control+K Meta+K /"
+            aria-controls="search"
+            data-search-open
+          >
+            <Icon name="search" />
+            <span>Search docs</span>
+            <kbd class="kbd">⌘K</kbd>
+          </button>
+        </div>
+        <nav class="pills" aria-label="Main">
+          <a
+            class="pill"
+            href="/docs/"
+            aria-current={props.path.startsWith('/docs') ? 'page' : undefined}
+          >
             Docs
           </a>
-          <a href={REPO_URL}>
-            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
-              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
-            </svg>
-            <span class="github-label">GitHub</span>
+          <a class="pill icon-pill" href={REPO_URL} aria-label="GitHub" title="GitHub">
+            <Icon name="github" />
           </a>
-          <button type="button" data-theme-toggle aria-label="Toggle color theme">
-            <svg
-              class="icon moon"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-            >
-              <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />
-            </svg>
-            <svg
-              class="icon sun"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-            >
-              <circle cx="12" cy="12" r="4.2" />
-              <path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" />
-            </svg>
+          <button
+            type="button"
+            class="pill icon-pill theme"
+            aria-label="Switch theme"
+            title="Switch theme"
+            data-theme-toggle
+          >
+            <Icon name="sun" class="icon-sun" />
+            <Icon name="moon" class="icon-moon" />
           </button>
         </nav>
       </div>

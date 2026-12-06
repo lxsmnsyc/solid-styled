@@ -1,5 +1,7 @@
 # Editor and linting
 
+How to get CSS highlighting, CSS comment shortcuts and a quiet linter for `css` templates.
+
 ## Syntax highlighting
 
 - The `css` template is plain CSS, so any editor plugin that highlights `css` tagged templates works.

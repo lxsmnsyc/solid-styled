@@ -4,13 +4,9 @@ import solidStyled from 'unplugin-solid-styled';
 import { defineConfig } from 'vite';
 import site from './plugins/site.ts';
 
-// Link previews need absolute URLs, so the site address is fixed at build
-// time. `SITE_URL` overrides it, for a preview or another host.
-const SITE_URL =
-  process.env.SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : 'https://solid-styled.vercel.app');
+// Link previews need absolute URLs. `SITE_URL` overrides the production
+// domain, for a preview or another host.
+const SITE_URL = process.env.SITE_URL ?? 'https://solid-styled.pages.dev';
 
 export default defineConfig({
   plugins: [

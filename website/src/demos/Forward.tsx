@@ -10,8 +10,9 @@ export default function Forward(): JSX.Element {
       padding: 0.5rem 1rem;
       border: 0;
       border-radius: 999px;
-      background: var(--gradient-strong);
-      color: white;
+      background: var(--accent-fill);
+      color: var(--on-accent);
+      font: 600 14px var(--font-sans);
     }
   `;
 

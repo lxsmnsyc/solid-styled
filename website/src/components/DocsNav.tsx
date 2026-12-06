@@ -2,112 +2,98 @@ import type { JSX } from '@solidjs/web';
 import { For } from 'solid-js';
 import { css } from 'solid-styled';
 import content from 'virtual:site-content';
+import type { DocPage } from '../content-types';
+import { getGuideGroup } from '../site';
 
 interface DocsNavProps {
   current: string;
+  label: string;
 }
 
+interface Group {
+  label: string;
+  docs: DocPage[];
+}
+
+function groupDocs(): Group[] {
+  const guides: Group = { label: 'Guides', docs: [] };
+  const reference: Group = { label: 'Reference', docs: [] };
+  for (const doc of content.docs) {
+    (getGuideGroup(doc.slug) === 'Reference' ? reference : guides).docs.push(doc);
+  }
+  return [guides, reference];
+}
+
+/** The guides, grouped. Used in the sidebar tile and in the mobile drawer. */
 export default function DocsNav(props: DocsNavProps): JSX.Element {
   css`
     nav {
-      position: sticky;
-      top: 6rem;
-      align-self: start;
-    }
-    ol {
       display: grid;
-      gap: 0.125rem;
+      gap: 20px;
+    }
+    p {
+      margin: 0 0 6px 12px;
+      color: var(--muted);
+      font: 600 12px/18px var(--font-sans);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    ul {
       margin: 0;
       padding: 0;
       list-style: none;
-      counter-reset: guide;
     }
-    li {
-      counter-increment: guide;
-    }
-    li a {
-      display: flex;
-      align-items: baseline;
-      gap: 0.875rem;
-      padding: 0.5rem 0;
-      color: var(--text-3);
-      font: 500 0.875rem/1.3 var(--font-mono);
+    a {
+      display: block;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      color: var(--text);
       text-decoration: none;
-      white-space: nowrap;
-      transition: color 0.2s var(--ease);
-    }
-    /* The number is a small ribbon: skewed like the strokes of the S mark. */
-    li a::before {
-      content: counter(guide, decimal-leading-zero);
-      display: inline-block;
-      min-width: 2.25em;
-      padding: 0.125em 0.375em;
-      transform: skewX(-14deg);
-      color: var(--text-3);
-      font-size: 0.6875rem;
-      font-weight: 700;
-      text-align: center;
       transition:
-        background-color 0.2s var(--ease),
-        color 0.2s var(--ease);
+        background-color var(--duration-fast),
+        transform var(--duration-fast) var(--ease);
     }
-    li a:hover {
-      color: var(--text);
+    a:hover {
+      background: var(--surface-strong);
     }
-    li a:hover::before {
-      color: var(--text-2);
+    a:active {
+      transform: scale(0.98);
     }
-    li a[aria-current] {
-      color: var(--text);
-      font-weight: 700;
+    a[aria-current='page'] {
+      background: var(--accent-fill);
+      color: var(--on-accent);
+      font-weight: 600;
     }
-    li a[aria-current]::before {
-      background: var(--gradient-strong);
-      color: #fff;
-    }
-    @media (prefers-reduced-motion: reduce) {
-      li a,
-      li a::before {
-        transition: none;
-      }
-    }
-    @media (max-width: 52rem) {
-      nav {
-        position: sticky;
-        top: 4rem;
-        z-index: 10;
-        margin: 0 calc(var(--gutter) * -1) 1rem;
-        padding: 0.625rem var(--gutter);
-        background: color-mix(in srgb, var(--bg) 88%, transparent);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-bottom: 1px solid var(--line);
-      }
-      ol {
-        display: flex;
-        gap: 0.25rem;
-        overflow-x: auto;
-        scrollbar-width: none;
+    @media (pointer: coarse) {
+      a {
+        padding: 11px 12px;
       }
     }
   `;
 
   return (
-    <nav aria-label="Guides">
-      <ol>
-        <For each={content.docs}>
-          {(doc) => (
-            <li>
-              <a
-                href={`/docs/${doc.slug}/`}
-                aria-current={doc.slug === props.current ? 'page' : undefined}
-              >
-                {doc.title}
-              </a>
-            </li>
-          )}
-        </For>
-      </ol>
+    <nav aria-label={props.label}>
+      <For each={groupDocs()}>
+        {(group) => (
+          <div>
+            <p>{group.label}</p>
+            <ul>
+              <For each={group.docs}>
+                {(doc) => (
+                  <li>
+                    <a
+                      href={`/docs/${doc.slug}/`}
+                      aria-current={doc.slug === props.current ? 'page' : undefined}
+                    >
+                      {doc.title}
+                    </a>
+                  </li>
+                )}
+              </For>
+            </ul>
+          </div>
+        )}
+      </For>
     </nav>
   );
 }

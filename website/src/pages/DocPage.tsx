@@ -9,41 +9,58 @@ interface DocPageProps {
   index: number;
 }
 
+/**
+ * Sidebar tile, prose tile and a bare table of contents. Below 48rem the
+ * sidebar hides; the drawer in `Drawer.tsx` holds the same links.
+ */
 export default function DocPage(props: DocPageProps): JSX.Element {
   const doc = content.docs[props.index];
   const previous = props.index > 0 ? content.docs.at(props.index - 1) : undefined;
   const next = content.docs.at(props.index + 1);
 
   css`
-    .layout {
+    .docs {
       display: grid;
-      grid-template-columns: 13rem minmax(0, 1fr) 13rem;
-      gap: clamp(2rem, 4vw, 4rem);
-      max-width: var(--page);
+      grid-template-columns: var(--sidebar-width) minmax(0, 1fr) var(--toc-width);
+      gap: var(--gap);
+      max-width: var(--page-width);
       margin: 0 auto;
-      padding: 3rem var(--gutter) 0;
+      padding: 8px 20px 48px;
+    }
+    .sidebar,
+    .toc {
+      position: sticky;
+      top: var(--header-height);
+      align-self: start;
+      max-height: calc(100vh - var(--header-height) - 16px);
+      overflow-y: auto;
+      font-size: 14px;
+    }
+    .sidebar {
+      padding: 20px 12px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-elevated);
+    }
+    .toc {
+      padding: 20px 8px;
     }
     article {
       min-width: 0;
-      max-width: 46rem;
+      padding: 40px 48px 48px;
+      border-radius: var(--radius-lg);
+      background: var(--bg-elevated);
     }
     h1 {
-      margin: 0 0 2rem;
-      font-size: clamp(2.25rem, 5vw, 3.5rem);
+      margin: 16px 0 24px;
+      font-size: clamp(2.75rem, 6vw, 5.5rem);
+      line-height: 0.95;
       letter-spacing: -0.05em;
     }
-    .toc {
-      position: sticky;
-      top: 6rem;
-      align-self: start;
-      max-height: calc(100vh - 8rem);
-      overflow: auto;
-    }
     .toc p {
-      margin: 0 0 0.75rem;
-      color: var(--text-3);
-      font: 600 0.75rem/1 var(--font-mono);
-      letter-spacing: 0.06em;
+      margin: 0 0 6px 12px;
+      color: var(--muted);
+      font: 600 12px/18px var(--font-sans);
+      letter-spacing: 0.04em;
       text-transform: uppercase;
     }
     .toc ul {
@@ -52,103 +69,108 @@ export default function DocPage(props: DocPageProps): JSX.Element {
       list-style: none;
     }
     .toc a {
-      display: grid;
-      grid-template-columns: 0.875rem 1fr;
-      align-items: baseline;
-      padding: 0.3125rem 0;
-      color: var(--text-3);
-      font-size: 0.8125rem;
-      line-height: 1.4;
+      display: block;
+      padding: 6px 12px;
+      border-radius: var(--radius-full);
+      color: var(--muted);
       text-decoration: none;
-      transition: color 0.2s var(--ease);
-    }
-    .toc .depth-3 a {
-      padding-left: 0.875rem;
-    }
-    /* A sliver of ribbon marks the section in view. */
-    .toc a::before {
-      content: '';
-      width: 0.3125rem;
-      height: 0.75rem;
-      transform: skewX(-20deg) scaleY(0);
-      background: var(--gradient-strong);
-      transition: transform 0.25s var(--ease);
+      transition: background-color var(--duration-fast);
     }
     .toc a:hover {
+      background: var(--surface-strong);
+    }
+    .toc a[aria-current='true'] {
+      background: var(--surface-strong);
       color: var(--text);
+      font-weight: 600;
     }
-    .toc a[aria-current] {
+    .toc .depth-3 a {
+      padding-left: 24px;
+    }
+    .foot {
+      display: grid;
+      gap: var(--gap);
+      margin-top: 64px;
+    }
+    .edit {
+      justify-self: start;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .edit:hover {
       color: var(--text);
-    }
-    .toc a[aria-current]::before {
-      transform: skewX(-20deg) scaleY(1);
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .toc a,
-      .toc a::before {
-        transition: none;
-      }
     }
     .pager {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 1rem;
-      margin-top: 4rem;
-      padding-top: 2rem;
-      border-top: 1px solid var(--line);
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gap);
     }
     .pager a {
-      display: grid;
-      gap: 0.25rem;
-      padding: 1rem 1.25rem;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 18px 22px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 600;
       text-decoration: none;
-      transition: border-color 0.2s;
+      transition:
+        background-color var(--duration-fast),
+        color var(--duration-fast),
+        transform var(--duration-fast) var(--ease);
     }
     .pager a:hover {
-      border-color: var(--accent);
+      background: var(--accent-fill);
+      color: var(--on-accent);
+    }
+    .pager a:active {
+      transform: scale(0.98);
     }
     .pager small {
-      color: var(--text-3);
-      font: 500 0.75rem/1.2 var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
     }
-    .pager span {
-      font: 600 1rem/1.3 var(--font-mono);
-    }
-    .pager .next {
+    .pager [rel='next'] {
       grid-column: 2;
-      text-align: right;
-    }
-    .edit {
-      display: inline-block;
-      margin-top: 2rem;
-      color: var(--text-3);
-      font: 500 0.8125rem/1 var(--font-mono);
-    }
-    .edit:hover {
-      color: var(--accent);
+      text-align: end;
     }
 
     /* The guide body is HTML from markdown, so its elements are reached
        through :global under the scoped .prose. */
     .prose {
-      color: var(--text-2);
-      font-size: 1.0625rem;
-      line-height: 1.75;
+      font-size: 16px;
+      line-height: 1.6;
     }
-    .prose :global(h2) {
-      margin: 3.5rem 0 1rem;
-      color: var(--text);
-      font-size: 1.625rem;
-    }
-    .prose :global(h2:first-child) {
+    .prose > :global(:first-child) {
       margin-top: 0;
     }
+    .prose :global(:is(p, ul, ol)) {
+      max-width: var(--prose-width);
+      margin: 0 0 16px;
+    }
+    .prose > :global(p:first-child) {
+      font-size: 20px;
+      line-height: 1.45;
+    }
+    .prose :global(:is(ul, ol)) {
+      padding-left: 22px;
+    }
+    .prose :global(li + li) {
+      margin-top: 6px;
+    }
+    .prose :global(h2) {
+      margin: 48px 0 12px;
+      font-size: 26px;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
     .prose :global(h3) {
-      margin: 2.5rem 0 0.75rem;
-      color: var(--text);
-      font-size: 1.1875rem;
+      margin: 32px 0 8px;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
     }
     .prose :global(.anchor) {
       color: inherit;
@@ -156,135 +178,133 @@ export default function DocPage(props: DocPageProps): JSX.Element {
     }
     .prose :global(.anchor)::after {
       content: '#';
-      margin-left: 0.5rem;
-      color: var(--accent);
+      margin-left: 0.4em;
+      color: var(--muted);
       opacity: 0;
-      transition: opacity 0.2s;
+      transition: opacity var(--duration-fast);
     }
     .prose :global(.anchor:is(:hover, :focus-visible))::after {
       opacity: 1;
     }
-    .prose :global(:is(p, ul, ol)) {
-      margin: 0 0 1.25rem;
-    }
-    .prose :global(:is(ul, ol)) {
-      padding-left: 1.25rem;
-    }
-    .prose :global(li) {
-      margin: 0.375rem 0;
-      padding-left: 0.25rem;
-    }
-    .prose :global(li)::marker {
-      color: var(--accent);
-    }
-    .prose :global(strong) {
-      color: var(--text);
-    }
     .prose :global(a:not(.anchor)) {
-      color: var(--accent);
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.2em;
+      color: var(--text);
     }
     .prose :global(a:not(.anchor):hover) {
-      text-decoration-thickness: 2px;
+      text-decoration-color: var(--text);
     }
-    .prose :global(:not(pre) > code) {
-      padding: 0.125em 0.375em;
-      border-radius: 5px;
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 0.85em;
+    .prose :global(code) {
       overflow-wrap: anywhere;
-    }
-    .prose :global(pre) {
-      margin: 0 0 1.5rem;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
     }
     .prose :global([data-code]) {
       position: relative;
+      margin: 24px 0;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+    .prose :global([data-code] pre) {
+      padding-right: 56px;
+    }
+    .prose :global(blockquote) {
+      max-width: var(--prose-width);
+      margin: 24px 0;
+      padding: 18px 22px;
+      border-radius: var(--radius-md);
+      background: var(--info-tint);
+    }
+    .prose :global(blockquote > :last-child) {
+      margin-bottom: 0;
     }
     .prose :global(.table) {
-      margin: 0 0 1.5rem;
+      margin: 24px 0;
       overflow-x: auto;
-      border: 1px solid var(--line);
-      border-radius: var(--radius-sm);
     }
     .prose :global(table) {
       width: 100%;
-      border-collapse: collapse;
-      font-size: 0.875rem;
-      line-height: 1.55;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
     }
     .prose :global(:is(th, td)) {
-      padding: 0.75rem 1rem;
-      border-bottom: 1px solid var(--line);
-      text-align: left;
+      padding: 10px 14px;
+      text-align: start;
       vertical-align: top;
     }
-    .prose :global(th) {
-      background: var(--surface);
-      color: var(--text);
-      font: 600 0.8125rem/1.4 var(--font-mono);
+    .prose :global(thead th) {
+      color: var(--muted);
+      font-weight: 500;
     }
-    .prose :global(tr:last-child td) {
-      border-bottom: 0;
+    .prose :global(tbody tr:nth-child(odd) td) {
+      background: var(--surface);
+    }
+    .prose :global(tbody tr:nth-child(odd) td:first-child) {
+      border-radius: 10px 0 0 10px;
+    }
+    .prose :global(tbody tr:nth-child(odd) td:last-child) {
+      border-radius: 0 10px 10px 0;
     }
     /* Names and types stay whole. Long values such as default globs wrap, so
        every column stays in view. */
-    .prose :global(td code) {
-      overflow-wrap: anywhere;
-    }
     .prose :global(:is(th, td):is(:first-child, :nth-child(2))) {
       width: 1%;
       white-space: nowrap;
     }
 
-    @media (max-width: 72rem) {
-      .layout {
-        grid-template-columns: 12rem minmax(0, 1fr);
+    @media (max-width: 70rem) {
+      .docs {
+        grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
       }
       .toc {
         display: none;
       }
     }
-    @media (max-width: 52rem) {
-      .layout {
+    @media (max-width: 48rem) {
+      .docs {
         grid-template-columns: minmax(0, 1fr);
-        padding-top: 0;
+        padding: 8px 12px 32px;
+      }
+      .sidebar {
+        display: none;
+      }
+      article {
+        padding: 28px 20px 32px;
       }
       .pager {
         grid-template-columns: minmax(0, 1fr);
       }
-      .pager .next {
+      .pager [rel='next'] {
         grid-column: 1;
       }
     }
   `;
 
   return (
-    <div class="layout">
-      <DocsNav current={doc.slug} />
+    <div class="docs">
+      <aside class="sidebar">
+        <DocsNav current={doc.slug} label="Guides" />
+      </aside>
       <article>
         <h1>{doc.title}</h1>
         <div class="prose" data-prose innerHTML={doc.html} />
-        <a class="edit" href={`${REPO_URL}/blob/main/docs/${doc.slug}.md`}>
-          Edit this page on GitHub
-        </a>
-        <nav class="pager" aria-label="Guides">
-          {previous ? (
-            <a href={`/docs/${previous.slug}/`} rel="prev">
-              <small>Previous</small>
-              <span>{previous.title}</span>
-            </a>
-          ) : null}
-          {next ? (
-            <a class="next" href={`/docs/${next.slug}/`} rel="next">
-              <small>Next</small>
-              <span>{next.title}</span>
-            </a>
-          ) : null}
-        </nav>
+        <div class="foot">
+          <a class="edit" href={`${REPO_URL}/blob/main/docs/${doc.slug}.md`}>
+            Edit this page on GitHub
+          </a>
+          <nav class="pager" aria-label="Previous and next guide">
+            {previous ? (
+              <a href={`/docs/${previous.slug}/`} rel="prev">
+                <small>Previous</small>
+                {previous.title}
+              </a>
+            ) : null}
+            {next ? (
+              <a href={`/docs/${next.slug}/`} rel="next">
+                <small>Next</small>
+                {next.title}
+              </a>
+            ) : null}
+          </nav>
+        </div>
       </article>
       <nav class="toc" aria-labelledby="toc-title" data-toc>
         <p id="toc-title">On this page</p>

@@ -7,7 +7,13 @@ import type { Highlighter } from 'shiki';
 import { createHighlighter } from 'shiki';
 import { compile } from 'solid-styled/compiler';
 import type { Plugin, ViteDevServer } from 'vite';
-import type { CompiledSample, DocPage, SiteContent, TocEntry } from '../src/content-types.ts';
+import type {
+  CompiledSample,
+  DocPage,
+  SearchEntry,
+  SiteContent,
+  TocEntry,
+} from '../src/content-types.ts';
 import { darkTheme, lightTheme } from './themes.ts';
 
 type Markdown = InstanceType<typeof MarkdownIt>;
@@ -39,13 +45,6 @@ export const DOC_SLUGS = [
   'api',
   'known-limits',
 ];
-
-/** Fonts served from `/fonts/`, copied out of the @fontsource packages. */
-const FONTS: Record<string, string> = {
-  'geist-latin.woff2': '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2',
-  'jetbrains-mono-latin.woff2':
-    '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2',
-};
 
 const LANGS = ['tsx', 'jsx', 'ts', 'js', 'jsonc', 'json', 'bash', 'css'];
 
@@ -150,6 +149,8 @@ function renderDoc(md: Markdown, slug: string): DocPage {
   const toc: TocEntry[] = [];
   let title = slug;
   let body: typeof tokens = [];
+  // A repeated heading gets a suffix, as on GitHub: `global`, `global-1`.
+  const seen = new Map<string, number>();
 
   // The level 1 heading becomes the page title, the rest gets ids for the TOC.
   for (let i = 0; i < tokens.length; i += 1) {
@@ -164,7 +165,10 @@ function renderDoc(md: Markdown, slug: string): DocPage {
       i += 2;
       continue;
     }
-    const id = createSlug(text);
+    const base = createSlug(text);
+    const count = seen.get(base) ?? 0;
+    seen.set(base, count + 1);
+    const id = count === 0 ? base : `${base}-${count}`;
     token.attrSet('id', id);
     toc.push({ id, text, depth: Number(token.tag.slice(1)) });
   }
@@ -309,11 +313,6 @@ function listContentFiles(): string[] {
   return files;
 }
 
-function resolveFont(name: string): string | undefined {
-  const spec = FONTS[name];
-  return spec ? path.join(WEBSITE_DIR, 'node_modules', spec) : undefined;
-}
-
 /**
  * Serves `virtual:site-content`: the guides from `docs/` rendered to HTML,
  * code samples compiled by `solid-styled/compiler`, and a few measured
@@ -360,33 +359,88 @@ function contentPlugin(): Plugin {
   };
 }
 
-/** Serves the font files in dev and writes them to `dist/client/fonts` in the build. */
-function fontsPlugin(): Plugin {
+const HEADING = /<h([23]) id="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/g;
+const TAG = /<[^>]+>/g;
+const SPACE = /\s+/g;
+const MAX_TEXT = 600;
+
+const ENTITIES: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+};
+
+/** Turns rendered HTML into plain text on one line. */
+function toPlainText(html: string): string {
+  const text = html
+    .replace(TAG, ' ')
+    .replace(/&(?:amp|lt|gt|quot|#39);/g, (entity) => ENTITIES[entity] ?? entity);
+  return text.replace(SPACE, ' ').trim();
+}
+
+/**
+ * Splits each guide at its h2 and h3 headings. The text before the first
+ * heading belongs to the page itself.
+ */
+export function buildSearchIndex(docs: DocPage[]): SearchEntry[] {
+  const entries: SearchEntry[] = [];
+  for (const doc of docs) {
+    const href = `/docs/${doc.slug}/`;
+    let last = 0;
+    let current: SearchEntry = { href, page: doc.title, heading: '', text: '' };
+    for (const match of doc.html.matchAll(HEADING)) {
+      current.text = toPlainText(doc.html.slice(last, match.index)).slice(0, MAX_TEXT);
+      entries.push(current);
+      current = {
+        href: `${href}#${match[2]}`,
+        page: doc.title,
+        heading: toPlainText(match[3]),
+        text: '',
+      };
+      last = match.index + match[0].length;
+    }
+    current.text = toPlainText(doc.html.slice(last)).slice(0, MAX_TEXT);
+    entries.push(current);
+  }
+  return entries;
+}
+
+/**
+ * Serves `/search.json`, the search index the header's search dialog loads
+ * on first open, and writes it to `dist/client` in the build.
+ */
+function searchPlugin(): Plugin {
+  async function render(): Promise<string> {
+    const { docs } = await buildContent();
+    return JSON.stringify(buildSearchIndex(docs));
+  }
+
   return {
-    name: 'website:fonts',
+    name: 'website:search',
     configureServer(server): void {
       server.middlewares.use((req, res, next) => {
-        const match = /^\/fonts\/([\w.-]+)$/.exec(req.url ?? '');
-        const file = match ? resolveFont(match[1]) : undefined;
-        if (!file) {
+        if (req.url !== '/search.json') {
           next();
           return;
         }
-        res.setHeader('Content-Type', 'font/woff2');
-        res.end(readFileSync(file));
+        render().then(
+          (json) => {
+            res.setHeader('Content-Type', 'application/json');
+            res.end(json);
+          },
+          (error: unknown) => {
+            next(error);
+          },
+        );
       });
     },
-    generateBundle(): void {
+    async generateBundle(): Promise<void> {
       if (this.environment.name !== 'client') {
         return;
       }
-      for (const name of Object.keys(FONTS)) {
-        this.emitFile({
-          type: 'asset',
-          fileName: `fonts/${name}`,
-          source: readFileSync(resolveFont(name)!),
-        });
-      }
+      this.emitFile({ type: 'asset', fileName: 'search.json', source: await render() });
     },
   };
 }
@@ -476,5 +530,5 @@ function prerenderPlugin(): Plugin {
 }
 
 export default function site(): Plugin[] {
-  return [contentPlugin(), fontsPlugin(), prerenderPlugin()];
+  return [contentPlugin(), searchPlugin(), prerenderPlugin()];
 }

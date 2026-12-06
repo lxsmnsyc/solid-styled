@@ -1,5 +1,7 @@
 # How it works
 
+How the compiler turns a `css` template into a scoped sheet, and what its output looks like.
+
 ## The pipeline
 
 - The module is parsed with [oxc](https://oxc.rs), which is a native parser, so parsing costs almost nothing.

@@ -1,5 +1,7 @@
 # Configuration
 
+The options of `unplugin-solid-styled`, and how to order it among the other plugins.
+
 ## Plugin order
 
 - `solid-styled` must run before the SolidJS JSX transform, because it rewrites JSX attributes.
