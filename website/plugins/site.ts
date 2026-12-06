@@ -7,7 +7,13 @@ import type { Highlighter } from 'shiki';
 import { createHighlighter } from 'shiki';
 import { compile } from 'solid-styled/compiler';
 import type { Plugin, ViteDevServer } from 'vite';
-import type { CompiledSample, DocPage, SiteContent, TocEntry } from '../src/content-types.ts';
+import type {
+  CompiledSample,
+  DocPage,
+  SearchEntry,
+  SiteContent,
+  TocEntry,
+} from '../src/content-types.ts';
 import { darkTheme, lightTheme } from './themes.ts';
 
 type Markdown = InstanceType<typeof MarkdownIt>;
@@ -348,6 +354,92 @@ function contentPlugin(): Plugin {
   };
 }
 
+const HEADING = /<h([23]) id="([^"]+)"[^>]*>([\s\S]*?)<\/h\1>/g;
+const TAG = /<[^>]+>/g;
+const SPACE = /\s+/g;
+const MAX_TEXT = 600;
+
+const ENTITIES: Record<string, string> = {
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+  '&quot;': '"',
+  '&#39;': "'",
+};
+
+/** Turns rendered HTML into plain text on one line. */
+function toPlainText(html: string): string {
+  const text = html
+    .replace(TAG, ' ')
+    .replace(/&(?:amp|lt|gt|quot|#39);/g, (entity) => ENTITIES[entity] ?? entity);
+  return text.replace(SPACE, ' ').trim();
+}
+
+/**
+ * Splits each guide at its h2 and h3 headings. The text before the first
+ * heading belongs to the page itself.
+ */
+export function buildSearchIndex(docs: DocPage[]): SearchEntry[] {
+  const entries: SearchEntry[] = [];
+  for (const doc of docs) {
+    const href = `/docs/${doc.slug}/`;
+    let last = 0;
+    let current: SearchEntry = { href, page: doc.title, heading: '', text: '' };
+    for (const match of doc.html.matchAll(HEADING)) {
+      current.text = toPlainText(doc.html.slice(last, match.index)).slice(0, MAX_TEXT);
+      entries.push(current);
+      current = {
+        href: `${href}#${match[2]}`,
+        page: doc.title,
+        heading: toPlainText(match[3]),
+        text: '',
+      };
+      last = match.index + match[0].length;
+    }
+    current.text = toPlainText(doc.html.slice(last)).slice(0, MAX_TEXT);
+    entries.push(current);
+  }
+  return entries;
+}
+
+/**
+ * Serves `/search.json`, the search index the header's search dialog loads
+ * on first open, and writes it to `dist/client` in the build.
+ */
+function searchPlugin(): Plugin {
+  async function render(): Promise<string> {
+    const { docs } = await buildContent();
+    return JSON.stringify(buildSearchIndex(docs));
+  }
+
+  return {
+    name: 'website:search',
+    configureServer(server): void {
+      server.middlewares.use((req, res, next) => {
+        if (req.url !== '/search.json') {
+          next();
+          return;
+        }
+        render().then(
+          (json) => {
+            res.setHeader('Content-Type', 'application/json');
+            res.end(json);
+          },
+          (error: unknown) => {
+            next(error);
+          },
+        );
+      });
+    },
+    async generateBundle(): Promise<void> {
+      if (this.environment.name !== 'client') {
+        return;
+      }
+      this.emitFile({ type: 'asset', fileName: 'search.json', source: await render() });
+    },
+  };
+}
+
 /** Every page the site has, as URL paths. */
 export function listRoutes(): string[] {
   const routes = ['/', '/docs/'];
@@ -433,5 +525,5 @@ function prerenderPlugin(): Plugin {
 }
 
 export default function site(): Plugin[] {
-  return [contentPlugin(), prerenderPlugin()];
+  return [contentPlugin(), searchPlugin(), prerenderPlugin()];
 }

@@ -1,9 +1,11 @@
 import type { JSX } from '@solidjs/web';
 import { css } from 'solid-styled';
 import { SITE_URL, TAGLINE } from '../site';
+import Drawer from './Drawer';
 import Footer from './Footer';
 import GlobalStyles from './GlobalStyles';
 import Header from './Header';
+import Search from './Search';
 
 interface DocumentProps {
   path: string;
@@ -40,6 +42,8 @@ export default function Document(props: DocumentProps): JSX.Element {
   `;
 
   const url = `${SITE_URL}${props.path}`;
+  // The guide on screen, marked current in the drawer.
+  const guide = /^\/docs\/([^/]+)\/?$/.exec(props.path)?.[1] ?? '';
 
   return (
     <html lang="en">
@@ -88,6 +92,8 @@ export default function Document(props: DocumentProps): JSX.Element {
         <Header path={props.path} />
         <main id="main">{props.children}</main>
         <Footer />
+        <Drawer current={guide} />
+        <Search />
       </body>
     </html>
   );

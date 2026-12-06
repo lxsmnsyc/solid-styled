@@ -27,3 +27,15 @@ export const SHEET_COUNT_TOKEN = '%%SHEET_COUNT%%';
 export function normalizePath(path: string): string {
   return path.length > 1 && path.endsWith('/') ? path.slice(0, -1) : path;
 }
+
+/** Guides that explain a concept or list facts, rather than walk a task. */
+export const REFERENCE_SLUGS: ReadonlySet<string> = new Set([
+  'how-it-works',
+  'api',
+  'known-limits',
+]);
+
+/** The group a guide is listed under, in the sidebar and in search. */
+export function getGuideGroup(slug: string): 'Guides' | 'Reference' {
+  return REFERENCE_SLUGS.has(slug) ? 'Reference' : 'Guides';
+}

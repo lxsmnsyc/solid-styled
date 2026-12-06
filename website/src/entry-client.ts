@@ -5,8 +5,6 @@
  */
 import { renderIcon } from './icons';
 
-type Theme = 'light' | 'dark' | 'system';
-
 const COPY_RESET_MS = 1500;
 
 /**
@@ -42,7 +40,7 @@ function placeThumb(group: HTMLElement): void {
 }
 
 function setupThumbs(): void {
-  const groups = document.querySelectorAll<HTMLElement>('[data-seg], [data-theme-picker]');
+  const groups = document.querySelectorAll<HTMLElement>('[data-seg]');
   for (const group of groups) {
     placeThumb(group);
   }
@@ -57,70 +55,41 @@ function setupThumbs(): void {
   document.fonts.ready.then(replaceAll, () => undefined);
 }
 
-function toTheme(value: string | undefined): Theme {
-  return value === 'light' || value === 'dark' ? value : 'system';
+/** The theme in effect: the reader's pick, or else the system's. */
+function readTheme(): 'light' | 'dark' {
+  const pick = document.documentElement.dataset.theme;
+  if (pick === 'light' || pick === 'dark') {
+    return pick;
+  }
+  return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-function readTheme(): Theme {
-  return toTheme(document.documentElement.dataset.theme);
-}
-
-function setupThemePicker(): void {
-  const picker = document.querySelector<HTMLElement>('[data-theme-picker]');
-  if (!picker) {
+function setupThemeToggle(): void {
+  const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  if (!button) {
     return;
   }
-  const options = [...picker.querySelectorAll<HTMLButtonElement>('[data-theme-value]')];
 
-  function show(theme: Theme): void {
-    for (const option of options) {
-      const checked = option.dataset.themeValue === theme;
-      option.setAttribute('aria-checked', String(checked));
-      option.tabIndex = checked ? 0 : -1;
-    }
-    placeThumb(picker!);
+  // The label names the theme the button switches to.
+  function label(): void {
+    const text = readTheme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme';
+    button!.setAttribute('aria-label', text);
+    button!.title = text;
   }
 
-  function pick(theme: Theme): void {
-    const root = document.documentElement;
-    if (theme === 'system') {
-      delete root.dataset.theme;
-    } else {
-      root.dataset.theme = theme;
-    }
+  button.addEventListener('click', () => {
+    // The first click saves the pick; from then on it wins over the system.
+    const next = readTheme() === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
     try {
-      if (theme === 'system') {
-        localStorage.removeItem('theme');
-      } else {
-        localStorage.setItem('theme', theme);
-      }
+      localStorage.setItem('theme', next);
     } catch {
-      // Storage can be blocked; the pick still holds for this page.
+      // Storage can be blocked. The pick then lasts for this page only.
     }
-    show(theme);
-  }
-
-  for (const [index, option] of options.entries()) {
-    option.addEventListener('click', () => {
-      pick(toTheme(option.dataset.themeValue));
-    });
-    // Arrow keys move the choice, as the ARIA radio group pattern expects.
-    option.addEventListener('keydown', (event) => {
-      let step = 0;
-      if (event.key === 'ArrowRight') {
-        step = 1;
-      } else if (event.key === 'ArrowLeft') {
-        step = -1;
-      }
-      if (step !== 0) {
-        event.preventDefault();
-        const target = options[(index + step + options.length) % options.length];
-        pick(toTheme(target.dataset.themeValue));
-        target.focus();
-      }
-    });
-  }
-  show(readTheme());
+    label();
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', label);
+  label();
 }
 
 const timers = new WeakMap<HTMLElement, number>();
@@ -330,6 +299,51 @@ function setupDrawer(): void {
   });
 }
 
+function setupSearch(): void {
+  const dialog = document.querySelector<HTMLDialogElement>('[data-search]');
+  const trigger = document.querySelector<HTMLButtonElement>('[data-search-open]');
+  if (!dialog || !trigger) {
+    return;
+  }
+  // The shortcut hint matches the platform.
+  const hint = trigger.querySelector('.kbd');
+  if (hint && !/Mac|iPhone|iPad/.test(navigator.platform)) {
+    hint.textContent = 'Ctrl K';
+  }
+
+  // The dialog's code loads on first open.
+  let controller: Promise<{ open(): void }> | undefined;
+  function open(): void {
+    // Open at once, so the field takes the keys typed right after.
+    if (!dialog!.open) {
+      dialog!.showModal();
+      dialog!.querySelector<HTMLInputElement>('[data-search-input]')?.select();
+    }
+    controller ??= import('./search').then(({ setupSearch: setup }) => setup(dialog!, placeThumb));
+    controller.then(
+      (search) => {
+        search.open();
+      },
+      () => undefined,
+    );
+  }
+
+  trigger.addEventListener('click', open);
+  document.addEventListener('keydown', (event) => {
+    const target = event.target;
+    const typing =
+      target instanceof HTMLElement &&
+      (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      open();
+    } else if (event.key === '/' && !typing) {
+      event.preventDefault();
+      open();
+    }
+  });
+}
+
 function mountIslands(): void {
   const host = document.querySelector<HTMLElement>('[data-island="playground"]');
   if (!host) {
@@ -345,10 +359,11 @@ function mountIslands(): void {
   );
 }
 
-setupThemePicker();
+setupThemeToggle();
 setupCopyButtons();
 setupTabs();
 setupThumbs();
 setupTocSpy();
 setupDrawer();
+setupSearch();
 mountIslands();

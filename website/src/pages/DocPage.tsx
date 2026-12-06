@@ -3,7 +3,6 @@ import { For } from 'solid-js';
 import { css } from 'solid-styled';
 import content from 'virtual:site-content';
 import DocsNav from '../components/DocsNav';
-import Icon from '../components/Icon';
 import { REPO_URL } from '../site';
 
 interface DocPageProps {
@@ -12,7 +11,7 @@ interface DocPageProps {
 
 /**
  * Sidebar tile, prose tile and a bare table of contents. Below 48rem the
- * sidebar moves into a drawer the header's menu button opens.
+ * sidebar hides; the drawer in `Drawer.tsx` holds the same links.
  */
 export default function DocPage(props: DocPageProps): JSX.Element {
   const doc = content.docs[props.index];
@@ -136,81 +135,6 @@ export default function DocPage(props: DocPageProps): JSX.Element {
     .pager [rel='next'] {
       grid-column: 2;
       text-align: end;
-    }
-
-    /* The drawer: the sidebar as a tile sliding in from the left. */
-    dialog {
-      position: fixed;
-      inset: 8px auto 8px 8px;
-      width: min(320px, calc(100vw - 48px));
-      max-height: none;
-      height: auto;
-      margin: 0;
-      padding: 12px 12px 20px;
-      border: 0;
-      border-radius: var(--radius-lg);
-      background: var(--bg-elevated);
-      color: var(--text);
-      font-size: 15px;
-      overflow-y: auto;
-      transition:
-        opacity var(--duration) var(--ease-out),
-        transform var(--duration) var(--ease-out),
-        overlay var(--duration) allow-discrete,
-        display var(--duration) allow-discrete;
-    }
-    dialog:not([open]) {
-      opacity: 0;
-      transform: translateX(-24px);
-      transition-duration: var(--duration-fast);
-      transition-timing-function: var(--ease-in);
-    }
-    @starting-style {
-      dialog[open] {
-        opacity: 0;
-        transform: translateX(-24px);
-      }
-    }
-    dialog::backdrop {
-      background: var(--scrim);
-      transition:
-        opacity var(--duration) var(--ease-out),
-        overlay var(--duration) allow-discrete,
-        display var(--duration) allow-discrete;
-    }
-    dialog:not([open])::backdrop {
-      opacity: 0;
-    }
-    @starting-style {
-      dialog[open]::backdrop {
-        opacity: 0;
-      }
-    }
-    .drawer-head {
-      display: flex;
-      justify-content: flex-end;
-      margin-bottom: 8px;
-    }
-    .close {
-      display: grid;
-      place-items: center;
-      width: 44px;
-      height: 44px;
-      padding: 0;
-      border: 0;
-      border-radius: 50%;
-      background: transparent;
-      color: inherit;
-      cursor: pointer;
-      transition:
-        background-color var(--duration-fast),
-        transform var(--duration-fast) var(--ease);
-    }
-    .close:hover {
-      background: var(--surface-strong);
-    }
-    .close:active {
-      transform: scale(0.9);
     }
 
     /* The guide body is HTML from markdown, so its elements are reached
@@ -394,20 +318,6 @@ export default function DocPage(props: DocPageProps): JSX.Element {
           </For>
         </ul>
       </nav>
-      <dialog id="docs-drawer" aria-label="Guides" data-drawer>
-        <div class="drawer-head">
-          <button
-            type="button"
-            class="close"
-            data-drawer-close
-            aria-label="Close guides"
-            title="Close guides"
-          >
-            <Icon name="x" />
-          </button>
-        </div>
-        <DocsNav current={doc.slug} label="Guides in drawer" />
-      </dialog>
     </div>
   );
 }

@@ -44,3 +44,13 @@ export interface SiteContent {
   snippets: Record<string, string>;
   stats: SiteStats;
 }
+
+/** One section of a guide, as the search dialog matches it. */
+export interface SearchEntry {
+  /** The guide, or the heading inside it. */
+  href: string;
+  page: string;
+  /** Empty for the text before the first heading. */
+  heading: string;
+  text: string;
+}

@@ -400,6 +400,23 @@ export default function GlobalStyles(): null {
         transition: transform var(--duration) var(--ease);
       }
 
+      .kbd {
+        display: inline-grid;
+        place-items: center;
+        min-width: 22px;
+        height: 22px;
+        padding: 0 7px;
+        border-radius: var(--radius-full);
+        background: var(--surface);
+        color: var(--muted);
+        font: 400 12px/1 var(--font-mono);
+      }
+
+      .kbd .icon {
+        width: 14px;
+        height: 14px;
+      }
+
       .chip {
         display: inline-flex;
         align-items: center;

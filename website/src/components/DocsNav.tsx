@@ -3,14 +3,12 @@ import { For } from 'solid-js';
 import { css } from 'solid-styled';
 import content from 'virtual:site-content';
 import type { DocPage } from '../content-types';
+import { getGuideGroup } from '../site';
 
 interface DocsNavProps {
   current: string;
   label: string;
 }
-
-/** Guides that explain a concept or list facts, rather than walk a task. */
-const REFERENCE = new Set(['how-it-works', 'api', 'known-limits']);
 
 interface Group {
   label: string;
@@ -21,7 +19,7 @@ function groupDocs(): Group[] {
   const guides: Group = { label: 'Guides', docs: [] };
   const reference: Group = { label: 'Reference', docs: [] };
   for (const doc of content.docs) {
-    (REFERENCE.has(doc.slug) ? reference : guides).docs.push(doc);
+    (getGuideGroup(doc.slug) === 'Reference' ? reference : guides).docs.push(doc);
   }
   return [guides, reference];
 }
