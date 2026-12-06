@@ -19,20 +19,19 @@ const THEME_SCRIPT =
 export default function Document(props: DocumentProps): JSX.Element {
   css`
     .skip {
-      position: fixed;
-      top: 0.75rem;
-      left: 0.75rem;
-      z-index: 100;
-      padding: 0.625rem 1rem;
-      border-radius: var(--radius-sm);
-      background: var(--text);
-      color: var(--bg);
-      font: 600 0.875rem/1 var(--font-mono);
+      position: absolute;
+      top: -64px;
+      left: 16px;
+      z-index: var(--z-skip);
+      padding: 8px 16px;
+      border-radius: var(--radius-full);
+      background: var(--ink);
+      color: var(--on-ink);
+      font-weight: 600;
       text-decoration: none;
-      transform: translateY(-200%);
     }
-    .skip:focus-visible {
-      transform: none;
+    .skip:focus {
+      top: 12px;
     }
     main {
       display: block;
@@ -49,9 +48,9 @@ export default function Document(props: DocumentProps): JSX.Element {
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>{props.title}</title>
         <meta name="description" content={props.description} />
-        <meta name="color-scheme" content="dark light" />
-        <meta name="theme-color" content="#0d0712" media="(prefers-color-scheme: dark)" />
-        <meta name="theme-color" content="#fbf7fd" media="(prefers-color-scheme: light)" />
+        <meta name="color-scheme" content="light dark" />
+        <meta name="theme-color" content="#08080a" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#ebebee" media="(prefers-color-scheme: light)" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="canonical" href={url} />
         <meta property="og:type" content="website" />
@@ -66,14 +65,14 @@ export default function Document(props: DocumentProps): JSX.Element {
         <meta name="twitter:card" content="summary_large_image" />
         <link
           rel="preload"
-          href="/fonts/geist-latin.woff2"
+          href="/fonts/bricolage-grotesque.woff2"
           as="font"
           type="font/woff2"
           crossorigin="anonymous"
         />
         <link
           rel="preload"
-          href="/fonts/jetbrains-mono-latin.woff2"
+          href="/fonts/martian-mono.woff2"
           as="font"
           type="font/woff2"
           crossorigin="anonymous"

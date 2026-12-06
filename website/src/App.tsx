@@ -32,7 +32,7 @@ export default function App(props: AppProps): JSX.Element {
 
   if (path === '/') {
     return (
-      <Document path="/" title="solid-styled" description={TAGLINE}>
+      <Document path="/" title="solid-styled: plain CSS, scoped and reactive" description={TAGLINE}>
         <Home />
       </Document>
     );

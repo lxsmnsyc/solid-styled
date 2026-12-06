@@ -1,108 +1,123 @@
 import type { JSX } from '@solidjs/web';
 import { css } from 'solid-styled';
+import content from 'virtual:site-content';
 import { REPO_URL } from '../site';
+import Icon from './Icon';
 import Mark from './Mark';
 
 interface HeaderProps {
   path: string;
 }
 
+/**
+ * Brand with the version chip, the page links and the theme picker. Below
+ * 48rem, docs pages add a menu button that opens the guides drawer.
+ */
 export default function Header(props: HeaderProps): JSX.Element {
+  const isDocs = (): boolean => props.path.startsWith('/docs');
+
   css`
     header {
       position: sticky;
       top: 0;
-      z-index: 50;
-      background: color-mix(in srgb, var(--bg) 78%, transparent);
-      backdrop-filter: saturate(1.4) blur(14px);
-      -webkit-backdrop-filter: saturate(1.4) blur(14px);
-      border-bottom: 1px solid var(--line);
+      z-index: var(--z-header);
+      height: var(--header-height);
+      background: var(--bg);
     }
-    .bar {
+    .inner {
       display: flex;
       align-items: center;
-      gap: 1.5rem;
-      max-width: var(--page);
-      height: 4rem;
+      gap: 16px;
+      height: 100%;
+      max-width: var(--page-width);
       margin: 0 auto;
-      padding: 0 var(--gutter);
+      padding: 0 20px;
     }
-    .home {
-      display: flex;
+    .wordmark {
+      display: inline-flex;
       align-items: center;
-      gap: 0.625rem;
-      margin-right: auto;
-      font: 700 1rem/1 var(--font-mono);
-      letter-spacing: -0.03em;
+      gap: 10px;
+      color: var(--text);
+      font: 800 26px/1 var(--font-sans);
+      letter-spacing: -0.04em;
       text-decoration: none;
     }
     .mark {
-      width: 1.625rem;
-      height: 1.625rem;
-      transition: transform 0.5s var(--ease);
+      width: 30px;
+      height: 30px;
+      transition: transform var(--duration) var(--ease);
     }
-    .home:hover .mark {
+    .wordmark:hover .mark {
       transform: rotate(-8deg) scale(1.06);
     }
-    nav {
-      display: flex;
-      align-items: center;
-      gap: 0.25rem;
+    .version {
+      padding: 3px 9px;
+      border-radius: var(--radius-full);
+      background: var(--surface-strong);
+      color: var(--muted);
+      font: 400 12px/1.4 var(--font-mono);
+      letter-spacing: 0;
     }
-    nav a,
-    button {
-      display: inline-flex;
+    .end {
+      display: flex;
+      flex: 1;
+      justify-content: flex-end;
       align-items: center;
-      gap: 0.5rem;
-      height: 2.25rem;
-      padding: 0 0.75rem;
+      gap: 8px;
+      min-width: 0;
+    }
+    .theme .pill {
+      width: 36px;
+      padding: 0;
+    }
+    .menu {
+      display: none;
+      place-items: center;
+      width: var(--icon-button);
+      height: var(--icon-button);
+      padding: 0;
       border: 0;
-      border-radius: 999px;
-      background: none;
-      color: var(--text-2);
-      font: 500 0.875rem/1 var(--font-mono);
-      text-decoration: none;
+      border-radius: 50%;
+      background: transparent;
+      color: inherit;
       cursor: pointer;
       transition:
-        color 0.2s,
-        background-color 0.2s;
+        background-color var(--duration-fast),
+        transform var(--duration-fast) var(--ease);
     }
-    nav a:hover,
-    button:hover {
-      color: var(--text);
-      background: var(--surface-2);
+    .menu:hover {
+      background: var(--surface-strong);
     }
-    nav a[aria-current] {
-      color: var(--text);
+    .menu:active {
+      transform: scale(0.9);
     }
-    button {
-      width: 2.25rem;
-      padding: 0;
-      justify-content: center;
-    }
-    svg.icon {
-      width: 1.125rem;
-      height: 1.125rem;
-    }
-    .sun {
-      display: none;
-    }
-    :global([data-theme='light']) .sun {
-      display: block;
-    }
-    :global([data-theme='light']) .moon {
-      display: none;
-    }
-    @media (prefers-color-scheme: light) {
-      :global(:root:not([data-theme='dark'])) .sun {
-        display: block;
+    @media (pointer: coarse) {
+      .theme .pill {
+        width: 44px;
       }
-      :global(:root:not([data-theme='dark'])) .moon {
+      .menu {
+        width: 44px;
+        height: 44px;
+      }
+    }
+    @media (max-width: 48rem) {
+      .inner {
+        gap: 8px;
+        padding: 0 12px;
+      }
+      .menu {
+        display: inline-grid;
+      }
+      .version,
+      .label {
         display: none;
+      }
+      .wordmark {
+        font-size: 22px;
       }
     }
     @media (max-width: 30rem) {
-      .github-label {
+      .wordmark-text {
         display: none;
       }
     }
@@ -110,47 +125,71 @@ export default function Header(props: HeaderProps): JSX.Element {
 
   return (
     <header>
-      <div class="bar">
-        <a class="home" href="/" aria-label="solid-styled home">
-          <Mark id="header-mark" class="mark" use:solid-styled />
-          <span>solid-styled</span>
-        </a>
-        <nav aria-label="Main">
-          <a href="/docs/" aria-current={props.path.startsWith('/docs') ? 'page' : undefined}>
-            Docs
-          </a>
-          <a href={REPO_URL}>
-            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
-              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
-            </svg>
-            <span class="github-label">GitHub</span>
-          </a>
-          <button type="button" data-theme-toggle aria-label="Toggle color theme">
-            <svg
-              class="icon moon"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-            >
-              <path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" />
-            </svg>
-            <svg
-              class="icon sun"
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-            >
-              <circle cx="12" cy="12" r="4.2" />
-              <path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6" />
-            </svg>
+      <div class="inner">
+        {isDocs() ? (
+          <button
+            type="button"
+            class="menu"
+            data-drawer-open
+            aria-label="Open guides"
+            title="Open guides"
+            aria-controls="docs-drawer"
+            aria-expanded="false"
+          >
+            <Icon name="menu" />
           </button>
-        </nav>
+        ) : null}
+        <a class="wordmark" href="/" aria-label="solid-styled home">
+          <Mark id="header-mark" class="mark" use:solid-styled />
+          <span class="wordmark-text">solid-styled</span>
+          <span class="version">v{content.stats.version}</span>
+        </a>
+        <div class="end">
+          <nav class="pills" aria-label="Main">
+            <a class="pill" href="/docs/" aria-current={isDocs() ? 'page' : undefined}>
+              Docs
+            </a>
+            <a class="pill" href={REPO_URL} aria-label="GitHub">
+              <Icon name="github" />
+              <span class="label">GitHub</span>
+            </a>
+          </nav>
+          <div class="pills theme" role="radiogroup" aria-label="Color theme" data-theme-picker>
+            <button
+              type="button"
+              class="pill"
+              role="radio"
+              aria-checked="false"
+              data-theme-value="light"
+              aria-label="Light theme"
+              title="Light theme"
+            >
+              <Icon name="sun" />
+            </button>
+            <button
+              type="button"
+              class="pill"
+              role="radio"
+              aria-checked="true"
+              data-theme-value="system"
+              aria-label="System theme"
+              title="System theme"
+            >
+              <Icon name="monitor" />
+            </button>
+            <button
+              type="button"
+              class="pill"
+              role="radio"
+              aria-checked="false"
+              data-theme-value="dark"
+              aria-label="Dark theme"
+              title="Dark theme"
+            >
+              <Icon name="moon" />
+            </button>
+          </div>
+        </div>
       </div>
     </header>
   );

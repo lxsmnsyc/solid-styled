@@ -1,6 +1,6 @@
 /**
  * Code themes built from the site palette. Every foreground clears WCAG AA
- * (4.5:1) against the code background of its theme (`--code-bg` in
+ * (4.5:1) against the code background of its theme (`--surface` in
  * `src/components/GlobalStyles.tsx`).
  */
 interface CodeTheme {
@@ -96,30 +96,31 @@ function createTheme(name: string, type: 'dark' | 'light', palette: CodePalette)
   };
 }
 
-export const darkTheme = createTheme('solid-styled-dark', 'dark', {
-  bg: '#150c1d',
-  fg: '#ede3f3',
-  comment: '#a08eb0',
-  keyword: '#f58ae6',
-  string: '#ffcfa8',
-  fn: '#cfa9ff',
-  tag: '#ff9ad5',
-  attribute: '#e2c4ff',
-  constant: '#8fd8ff',
-  punctuation: '#bba9c9',
-  type: '#a6c8ff',
+// The syntax colors of the Banig tokens (`syn-*`), on `surface`.
+export const darkTheme = createTheme('banig-dark', 'dark', {
+  bg: '#1f1f23',
+  fg: '#f2f2f4',
+  comment: '#8e8e96',
+  keyword: '#ff8cc6',
+  string: '#b8f06a',
+  fn: '#8fb8ff',
+  tag: '#d0a8ff',
+  attribute: '#ffc078',
+  constant: '#ffc078',
+  punctuation: '#a6a6ae',
+  type: '#74dde8',
 });
 
-export const lightTheme = createTheme('solid-styled-light', 'light', {
-  bg: '#f6eef9',
-  fg: '#24122f',
-  comment: '#6b5878',
-  keyword: '#a11e8e',
-  string: '#8a4300',
-  fn: '#6a2db8',
-  tag: '#b01f77',
-  attribute: '#7a3aa8',
-  constant: '#00648a',
-  punctuation: '#5f4c6c',
-  type: '#2853a8',
+export const lightTheme = createTheme('banig-light', 'light', {
+  bg: '#f4f4f6',
+  fg: '#121214',
+  comment: '#5f5f67',
+  keyword: '#9c1f63',
+  string: '#2c6a00',
+  fn: '#1f4fb0',
+  tag: '#6b2fb0',
+  attribute: '#8a4700',
+  constant: '#8a4700',
+  punctuation: '#55555c',
+  type: '#006874',
 });

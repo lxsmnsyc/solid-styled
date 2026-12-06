@@ -12,7 +12,7 @@ function Foreign(): JSX.Element {
 export default function Boundary(): JSX.Element {
   css`
     p {
-      color: var(--accent);
+      color: var(--accent-strong);
       font-weight: 700;
     }
   `;

@@ -40,13 +40,6 @@ export const DOC_SLUGS = [
   'known-limits',
 ];
 
-/** Fonts served from `/fonts/`, copied out of the @fontsource packages. */
-const FONTS: Record<string, string> = {
-  'geist-latin.woff2': '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2',
-  'jetbrains-mono-latin.woff2':
-    '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2',
-};
-
 const LANGS = ['tsx', 'jsx', 'ts', 'js', 'jsonc', 'json', 'bash', 'css'];
 
 const LANG_ALIASES: Record<string, string | undefined> = {
@@ -309,11 +302,6 @@ function listContentFiles(): string[] {
   return files;
 }
 
-function resolveFont(name: string): string | undefined {
-  const spec = FONTS[name];
-  return spec ? path.join(WEBSITE_DIR, 'node_modules', spec) : undefined;
-}
-
 /**
  * Serves `virtual:site-content`: the guides from `docs/` rendered to HTML,
  * code samples compiled by `solid-styled/compiler`, and a few measured
@@ -356,37 +344,6 @@ function contentPlugin(): Plugin {
       }
       const content = await buildContent();
       return `export default ${JSON.stringify(content)};`;
-    },
-  };
-}
-
-/** Serves the font files in dev and writes them to `dist/client/fonts` in the build. */
-function fontsPlugin(): Plugin {
-  return {
-    name: 'website:fonts',
-    configureServer(server): void {
-      server.middlewares.use((req, res, next) => {
-        const match = /^\/fonts\/([\w.-]+)$/.exec(req.url ?? '');
-        const file = match ? resolveFont(match[1]) : undefined;
-        if (!file) {
-          next();
-          return;
-        }
-        res.setHeader('Content-Type', 'font/woff2');
-        res.end(readFileSync(file));
-      });
-    },
-    generateBundle(): void {
-      if (this.environment.name !== 'client') {
-        return;
-      }
-      for (const name of Object.keys(FONTS)) {
-        this.emitFile({
-          type: 'asset',
-          fileName: `fonts/${name}`,
-          source: readFileSync(resolveFont(name)!),
-        });
-      }
     },
   };
 }
@@ -476,5 +433,5 @@ function prerenderPlugin(): Plugin {
 }
 
 export default function site(): Plugin[] {
-  return [contentPlugin(), fontsPlugin(), prerenderPlugin()];
+  return [contentPlugin(), prerenderPlugin()];
 }

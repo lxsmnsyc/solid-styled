@@ -9,59 +9,37 @@ interface SectionProps {
   children: JSX.Element;
 }
 
-/** A numbered landing page section with its heading and lead paragraph. */
+/**
+ * A landing row: a section head on the page ground, then its tiles.
+ */
 export default function Section(props: SectionProps): JSX.Element {
   css`
     section {
-      max-width: var(--page);
-      margin: 0 auto;
-      padding: clamp(4rem, 10vw, 8rem) var(--gutter) 0;
+      display: grid;
+      gap: var(--gap);
     }
     header {
       display: grid;
-      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-      gap: 1rem 3rem;
-      align-items: end;
-      margin-bottom: clamp(2rem, 5vw, 3.5rem);
+      gap: 8px;
+      margin: 48px 0 12px 8px;
     }
     .index {
-      grid-column: 1 / -1;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
       margin: 0;
-      color: var(--accent);
-      font: 600 0.8125rem/1 var(--font-mono);
-      letter-spacing: 0.08em;
-    }
-    .index::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: linear-gradient(90deg, var(--line-strong), transparent);
+      color: var(--muted);
+      font: 400 12px/18px var(--font-mono);
     }
     h2 {
       margin: 0;
-      font-size: clamp(1.875rem, 4.4vw, 3.25rem);
-      letter-spacing: -0.045em;
+      font-size: clamp(2rem, 3.8vw, 3.25rem);
+      line-height: 1;
+      letter-spacing: -0.035em;
     }
     .lead {
+      max-width: 46rem;
       margin: 0;
-      color: var(--text-2);
-      font-size: clamp(1rem, 1.4vw, 1.125rem);
-      max-width: 38rem;
-    }
-    .lead :global(code) {
-      padding: 0.1em 0.35em;
-      border-radius: 5px;
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 0.85em;
-    }
-    @media (max-width: 52rem) {
-      header {
-        grid-template-columns: minmax(0, 1fr);
-      }
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1.45;
     }
   `;
 

@@ -35,8 +35,12 @@ pnpm lint && pnpm format:check
 
 ## Website
 
-- Tokens are CSS custom properties in `website/src/components/GlobalStyles.tsx`. Component styles use tokens, not raw colors.
-- The site deploys to Vercel from `main` (`website/vercel.json`). `SITE_URL` overrides the domain for a preview.
+- The site follows the Banig design system (`~/Documents/GitHub/banig`: `README.md`, `tokens.json`, `components/bundle.css`). Tokens sit between `tokens:start` and `tokens:end` in `website/src/components/GlobalStyles.tsx`, with the accent from `node scripts/accent.mjs '#c04ab8'`. A raw hex value in a component style is a bug.
+- Shared primitives (`.button`, `.pills`, `.pill`, `.seg-thumb`, `.chip`, `.code-copy`) are global rules in `GlobalStyles.tsx`. Icons are Lucide, in `website/src/icons.ts`.
+- The hero S is `website/src/islands/Playground.tsx` driving `Ribbons.tsx`. The landing page shows `Ribbons.tsx` and its compiler output, so keep it short.
+- The site deploys to Cloudflare Pages at `https://solid-styled.pages.dev`. The Pages project builds with `pnpm --filter "website..." run build` and serves `website/dist/client`. `SITE_URL` overrides the domain for a preview.
+- The old Vercel project only redirects to Cloudflare Pages (`website/vercel.json`).
+- `pnpm --filter website og` renders `website/scripts/og.html` to `website/public/og.png` with Chrome.
 - Every component style on the site is written with solid-styled. The landing page shows the compiler output of its own islands, so keep those files readable.
 
 ## Branches and releases
