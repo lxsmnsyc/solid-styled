@@ -16,6 +16,11 @@
       "permanent": true
     },
     {
+      "source": "/:path*/",
+      "destination": "https://solid-styled.pages.dev/:path*/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "destination": "https://solid-styled.pages.dev/:path*",
       "permanent": true
