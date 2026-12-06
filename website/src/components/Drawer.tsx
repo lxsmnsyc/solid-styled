@@ -87,6 +87,17 @@ export default function Drawer(props: DrawerProps): JSX.Element {
     .close:active {
       transform: scale(0.9);
     }
+    /* Reduced motion: the dialog fades in place. */
+    @media (prefers-reduced-motion: reduce) {
+      dialog:not([open]) {
+        transform: none;
+      }
+      @starting-style {
+        dialog[open] {
+          transform: none;
+        }
+      }
+    }
   `;
 
   return (

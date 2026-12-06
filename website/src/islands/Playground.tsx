@@ -180,7 +180,9 @@ export default function Playground(): JSX.Element {
       justify-self: center;
       padding: 12%;
       cursor: grab;
-      touch-action: none;
+      /* A vertical swipe still scrolls the page on touch; the Gap slider
+         covers that axis there. */
+      touch-action: pan-y;
       user-select: none;
     }
     .stage[data-dragging] {
@@ -382,7 +384,7 @@ export default function Playground(): JSX.Element {
             {(control) => (
               <label>
                 {control.name}
-                <output>
+                <output aria-live="off">
                   {control.get()}
                   {control.unit}
                 </output>

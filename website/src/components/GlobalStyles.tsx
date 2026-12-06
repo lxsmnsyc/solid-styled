@@ -554,6 +554,7 @@ export default function GlobalStyles(): null {
           animation-duration: 0.01ms !important;
           animation-iteration-count: 1 !important;
           scroll-behavior: auto !important;
+          transition-property: opacity, background-color, color, box-shadow !important;
         }
         /* Movement ends at once; fades stay. */
         :is(.button, .pill, .code-copy, .card, .pager a):is(:hover, :active) {

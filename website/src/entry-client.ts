@@ -112,6 +112,11 @@ function copyText(button: HTMLButtonElement, text: string): void {
     );
   }
 
+  // The Clipboard API is missing on insecure origins.
+  if (!('clipboard' in navigator)) {
+    show('failed');
+    return;
+  }
   navigator.clipboard.writeText(text).then(
     () => {
       show('done');
@@ -324,7 +329,15 @@ function setupSearch(): void {
       (search) => {
         search.open();
       },
-      () => undefined,
+      () => {
+        // A failed load is not cached: the next open tries again.
+        controller = undefined;
+        const list = dialog!.querySelector('[data-search-results]');
+        if (list) {
+          list.innerHTML =
+            '<li class="empty" role="presentation">Search could not load. Try again.</li>';
+        }
+      },
     );
   }
 

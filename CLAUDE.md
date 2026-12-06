@@ -35,7 +35,7 @@ pnpm lint && pnpm format:check
 
 ## Website
 
-- The site follows the Banig design system (`~/Documents/GitHub/banig`: `README.md`, `tokens.json`, `components/bundle.css`). Tokens sit between `tokens:start` and `tokens:end` in `website/src/components/GlobalStyles.tsx`, with the accent from `node scripts/accent.mjs '#c04ab8'`. A raw hex value in a component style is a bug.
+- The site follows the Banig design system (`~/Documents/GitHub/banig`: `README.md`, `tokens.json`, `components/bundle.css`). Tokens sit between `tokens:start` and `tokens:end` in `website/src/components/GlobalStyles.tsx`, with the accent from `node ~/Documents/GitHub/banig/scripts/accent.mjs '#c04ab8'`. A raw hex value in a component style is a bug. The exceptions are the logo gradients in `Mark.tsx` and the `theme-color` meta tags in `Document.tsx`.
 - Shared primitives (`.button`, `.pills`, `.pill`, `.seg-thumb`, `.chip`, `.code-copy`) are global rules in `GlobalStyles.tsx`. Icons are Lucide, in `website/src/icons.ts`.
 - The header follows Banig's SiteHeader and matches the other Banig sites (seroval): wordmark with version chip, search trigger in the slot, one pill group with Docs, GitHub and a one-button theme toggle. Below 48rem a menu button opens the drawer (`Drawer.tsx`) on every page.
 - Search: `website/plugins/site.ts` writes `search.json` (one entry per guide section). `src/search.ts` loads on first open of the dialog (`Search.tsx`) from the trigger, Cmd or Ctrl K, or `/`.

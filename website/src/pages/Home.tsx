@@ -670,7 +670,9 @@ function Comparison(): JSX.Element {
       <table>
         <thead>
           <tr>
-            <td />
+            <th scope="col">
+              <span class="visually-hidden">Feature</span>
+            </th>
             <th scope="col">solid-styled</th>
             <th scope="col">CSS Modules</th>
             <th scope="col">solid-styled-components</th>

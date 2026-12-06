@@ -189,6 +189,17 @@ export default function Search(): JSX.Element {
         display: none;
       }
     }
+    /* Reduced motion: the dialog fades in place. */
+    @media (prefers-reduced-motion: reduce) {
+      dialog:not([open]) {
+        transform: none;
+      }
+      @starting-style {
+        dialog[open] {
+          transform: none;
+        }
+      }
+    }
   `;
 
   return (

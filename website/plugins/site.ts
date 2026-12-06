@@ -149,6 +149,8 @@ function renderDoc(md: Markdown, slug: string): DocPage {
   const toc: TocEntry[] = [];
   let title = slug;
   let body: typeof tokens = [];
+  // A repeated heading gets a suffix, as on GitHub: `global`, `global-1`.
+  const seen = new Map<string, number>();
 
   // The level 1 heading becomes the page title, the rest gets ids for the TOC.
   for (let i = 0; i < tokens.length; i += 1) {
@@ -163,7 +165,10 @@ function renderDoc(md: Markdown, slug: string): DocPage {
       i += 2;
       continue;
     }
-    const id = createSlug(text);
+    const base = createSlug(text);
+    const count = seen.get(base) ?? 0;
+    seen.set(base, count + 1);
+    const id = count === 0 ? base : `${base}-${count}`;
     token.attrSet('id', id);
     toc.push({ id, text, depth: Number(token.tag.slice(1)) });
   }

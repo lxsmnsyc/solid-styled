@@ -49,7 +49,11 @@ async function fetchIndex(): Promise<SearchEntry[]> {
 }
 
 async function loadIndex(): Promise<SearchEntry[]> {
-  index ??= fetchIndex();
+  // A failed fetch is not cached: the next open tries again.
+  index ??= fetchIndex().catch((error: unknown) => {
+    index = undefined;
+    throw error;
+  });
   return index;
 }
 
@@ -284,7 +288,7 @@ export function setupSearch(
           const failed = document.createElement('li');
           failed.className = 'empty';
           failed.setAttribute('role', 'presentation');
-          failed.textContent = 'Search could not load. Reload the page to try again.';
+          failed.textContent = 'Search could not load. Close and open it to try again.';
           list.append(failed);
         },
       );
