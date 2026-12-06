@@ -33,12 +33,9 @@ export default function Code(props: CodeProps): JSX.Element {
       flex: 1;
       min-width: 0;
     }
-    figcaption + div {
-      position: relative;
-    }
     /* The copy button sits in the caption band. */
-    figcaption + div :global(.code-copy) {
-      top: -38px;
+    figcaption ~ :global(.code-copy) {
+      top: 6px;
     }
     figure:not(:has(figcaption)) div :global(pre) {
       padding-right: 52px;
@@ -52,7 +49,7 @@ export default function Code(props: CodeProps): JSX.Element {
   `;
 
   return (
-    <figure>
+    <figure data-copy-frame>
       {props.label ? <figcaption>{props.label}</figcaption> : null}
       <div data-code innerHTML={props.html} />
     </figure>

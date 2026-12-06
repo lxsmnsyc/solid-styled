@@ -179,8 +179,11 @@ function setupCopyButtons(): void {
     button.addEventListener('click', () => {
       copyText(button, pre.textContent);
     });
-    host.classList.add('has-copy');
-    pre.after(button);
+    // The button sits on the frame around the code, outside any box that
+    // scrolls, so it never scrolls away or gets clipped.
+    const frame = host.closest<HTMLElement>('[data-copy-frame]') ?? host;
+    frame.classList.add('has-copy');
+    frame.append(button);
   }
 }
 

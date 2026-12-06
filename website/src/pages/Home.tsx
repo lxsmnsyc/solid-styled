@@ -334,7 +334,7 @@ function Reactive(): JSX.Element {
       border-radius: var(--radius-lg);
       background: var(--bg-elevated);
     }
-    .pair > :global(*) {
+    .pair :global([data-code]) {
       max-height: 34rem;
       overflow: auto;
     }
@@ -405,11 +405,16 @@ function Scoping(): JSX.Element {
       color: var(--text);
     }
     .code {
+      position: relative;
       margin-top: auto;
-      max-height: 22rem;
-      overflow: auto;
+      overflow: hidden;
       border-radius: var(--radius-md);
       background: var(--surface);
+    }
+    .code :global(pre) {
+      max-height: 22rem;
+      overflow: auto;
+      padding-right: 52px;
     }
     .number {
       font: 800 clamp(2.5rem, 5vw, 4rem)/1 var(--font-sans);
@@ -447,7 +452,7 @@ function Scoping(): JSX.Element {
         <div class="stage">
           <Boundary />
         </div>
-        <div class="code" innerHTML={content.sources['Boundary.tsx']} />
+        <div class="code" data-code innerHTML={content.sources['Boundary.tsx']} />
       </article>
       <article>
         <div class="text">
@@ -459,7 +464,7 @@ function Scoping(): JSX.Element {
         <div class="stage">
           <Tags />
         </div>
-        <div class="code" innerHTML={content.sources['Tags.tsx']} />
+        <div class="code" data-code innerHTML={content.sources['Tags.tsx']} />
       </article>
       <article>
         <div class="text">
@@ -473,7 +478,7 @@ function Scoping(): JSX.Element {
         <div class="stage">
           <Forward />
         </div>
-        <div class="code" innerHTML={content.sources['Forward.tsx']} />
+        <div class="code" data-code innerHTML={content.sources['Forward.tsx']} />
       </article>
       <article class="global">
         <div class="text">
