@@ -1,5 +1,7 @@
 # Styling
 
+How to write styles with `css` and `<style jsx>`, and how interpolated values stay reactive.
+
 ## `css`
 
 - Call `css` as a statement, not as an expression. The compiler only picks up ``css`...`;`` on its own line.

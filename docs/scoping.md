@@ -1,5 +1,7 @@
 # Scoping
 
+How solid-styled scopes selectors to a component, and how to opt out with `:global` and `@global`.
+
 ## How scoping works
 
 - Each component that declares a sheet gets a scope id, such as `c-1a2b3c-0`.

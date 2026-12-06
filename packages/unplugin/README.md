@@ -4,6 +4,8 @@
 
 [![NPM](https://img.shields.io/npm/v/unplugin-solid-styled.svg)](https://www.npmjs.com/package/unplugin-solid-styled)
 
+Read the docs at [solid-styled.pages.dev](https://solid-styled.pages.dev).
+
 ## Install
 
 ```bash
@@ -48,7 +50,7 @@ The Vite entry sets `enforce: 'pre'` and moves itself ahead of the `solid` plugi
 - `browserslist` sets the browser targets LightningCSS lowers the sheet for. Defaults to `'defaults'`.
 - `filter.include` and `filter.exclude` choose the files to compile.
 
-See [Configuration](https://github.com/lxsmnsyc/solid-styled/blob/main/docs/configuration.md) for the full list.
+See [Configuration](https://solid-styled.pages.dev/docs/configuration/) for the full list.
 
 ## Sponsors
 

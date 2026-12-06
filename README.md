@@ -4,6 +4,8 @@
 
 [![NPM](https://img.shields.io/npm/v/solid-styled.svg)](https://www.npmjs.com/package/solid-styled)
 
+Read the docs at [solid-styled.pages.dev](https://solid-styled.pages.dev).
+
 > This branch holds solid-styled 1.x for Solid 2. The 0.x line (Solid 1) lives on the [`0.x`](https://github.com/lxsmnsyc/solid-styled/tree/0.x) branch and only gets fixes.
 
 ## What it is
@@ -69,17 +71,17 @@ function Title(props) {
 
 ## Docs
 
-- [Getting started](https://github.com/lxsmnsyc/solid-styled/blob/main/docs/getting-started.md) covers requirements, install, Vite and TypeScript setup, and other bundlers.
-- [Styling](https://github.com/lxsmnsyc/solid-styled/blob/main/docs/styling.md) covers `css`, `<style jsx>`, reactive values and what can be interpolated.
-- [Scoping](https://github.com/lxsmnsyc/solid-styled/blob/main/docs/scoping.md) covers how scoping works, CSS nesting, `:global`, `@global`, keyframes and `use:solid-styled`.
-- [SSR](https://github.com/lxsmnsyc/solid-styled/blob/main/docs/ssr.md) covers `StyleRegistry`, `renderSheets` and hydration.
-- [Component libraries](https://github.com/lxsmnsyc/solid-styled/blob/main/docs/component-libraries.md) covers publishing components that use solid-styled.
-- [Configuration](https://github.com/lxsmnsyc/solid-styled/blob/main/docs/configuration.md) covers plugin order, options and file filters.
-- [Editor and linting](https://github.com/lxsmnsyc/solid-styled/blob/main/docs/editor.md) covers syntax highlighting, comment shortcuts and `no-unused-expressions`.
-- [Migrating from 0.x](https://github.com/lxsmnsyc/solid-styled/blob/main/docs/migrating-from-0.x.md) lists the breaking changes from 0.12.x to 1.0.
-- [How it works](https://github.com/lxsmnsyc/solid-styled/blob/main/docs/how-it-works.md) covers the compiler pipeline, its output and how values reach elements.
-- [API reference](https://github.com/lxsmnsyc/solid-styled/blob/main/docs/api.md) covers every export of `solid-styled`, `solid-styled/compiler` and `unplugin-solid-styled`.
-- [Known limits](https://github.com/lxsmnsyc/solid-styled/blob/main/docs/known-limits.md) covers unsupported setups and open bugs.
+- [Getting started](https://solid-styled.pages.dev/docs/getting-started/) covers requirements, install, Vite and TypeScript setup, and other bundlers.
+- [Styling](https://solid-styled.pages.dev/docs/styling/) covers `css`, `<style jsx>`, reactive values and what can be interpolated.
+- [Scoping](https://solid-styled.pages.dev/docs/scoping/) covers how scoping works, CSS nesting, `:global`, `@global`, keyframes and `use:solid-styled`.
+- [SSR](https://solid-styled.pages.dev/docs/ssr/) covers `StyleRegistry`, `renderSheets` and hydration.
+- [Component libraries](https://solid-styled.pages.dev/docs/component-libraries/) covers publishing components that use solid-styled.
+- [Configuration](https://solid-styled.pages.dev/docs/configuration/) covers plugin order, options and file filters.
+- [Editor and linting](https://solid-styled.pages.dev/docs/editor/) covers syntax highlighting, comment shortcuts and `no-unused-expressions`.
+- [Migrating from 0.x](https://solid-styled.pages.dev/docs/migrating-from-0.x/) lists the breaking changes from 0.12.x to 1.0.
+- [How it works](https://solid-styled.pages.dev/docs/how-it-works/) covers the compiler pipeline, its output and how values reach elements.
+- [API reference](https://solid-styled.pages.dev/docs/api/) covers every export of `solid-styled`, `solid-styled/compiler` and `unplugin-solid-styled`.
+- [Known limits](https://solid-styled.pages.dev/docs/known-limits/) covers unsupported setups and open bugs.
 
 ## Sponsors
 

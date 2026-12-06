@@ -1,8 +1,10 @@
 # Getting started
 
+Install solid-styled, add the build plugin and style your first component.
+
 ## Requirements
 
-- `solid-js` and `@solidjs/web` `^2.0.0-rc.5`. solid-styled 1.0 targets Solid 2.0. For Solid 1.x, use the [`0.x`](https://github.com/lxsmnsyc/solid-styled/tree/0.x) line.
+- `solid-js` and `@solidjs/web` `^2.0.0`. solid-styled 1.0 targets Solid 2.0. For Solid 1.x, use the [`0.x`](https://github.com/lxsmnsyc/solid-styled/tree/0.x) line.
 - Node `^20.19.0 || >=22.12.0`.
 - A bundler that runs `unplugin-solid-styled`. With Vite, version 8 or newer.
 - The `css` tag throws at runtime if the plugin did not compile the module.
@@ -108,3 +110,4 @@ solidStyled.esbuild(options);
 - [SSR](./ssr.md) covers `StyleRegistry` and `renderSheets`.
 - [Component libraries](./component-libraries.md) covers publishing styled components.
 - [Configuration](./configuration.md) covers the plugin options.
+- [Migrating from 0.x](./migrating-from-0.x.md) lists the breaking changes if you upgrade from Solid 1.

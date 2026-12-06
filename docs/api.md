@@ -1,5 +1,7 @@
 # API reference
 
+Every export of `solid-styled`, `solid-styled/compiler` and `unplugin-solid-styled`, with signatures and notes.
+
 ## `solid-styled`
 
 ### Exports you call
@@ -43,10 +45,11 @@ interface StyleData {
 #### `renderSheets`
 
 ```ts
-function renderSheets(sheets: StyleData[]): string;
+function renderSheets(sheets: StyleData[], nonce?: string): string;
 ```
 
 - Returns one `<style s:id="...">` element per entry, as a single string.
+- `nonce` is put on every element as `nonce="..."`. See [Content Security Policy](./ssr.md#content-security-policy).
 
 ### Compiler output helpers
 
