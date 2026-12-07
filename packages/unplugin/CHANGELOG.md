@@ -1,5 +1,14 @@
 # unplugin-solid-styled
 
+## 1.0.1
+
+### Patch Changes
+
+- 16945b8: The documentation moved to https://solid-styled.pages.dev. The READMEs and the package homepages now link to it.
+- Updated dependencies [16945b8]
+- Updated dependencies [46c2409]
+  - solid-styled@1.1.0
+
 ## 1.0.0
 
 ### Major Changes
